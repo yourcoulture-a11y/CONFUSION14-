@@ -16,6 +16,94 @@
       justify-content: center;
       padding: 20px;
       overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      25% { transform: translateY(-9px) rotate(-0.5deg); }
+      50% { transform: translateY(-12px) rotate(0deg); }
+      75% { transform: translateY(-7px) rotate(0.5deg); }
+    }
+
+    @keyframes ghostShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-4px, 2px) rotate(-1.5deg); }
+      40% { transform: translate(4px, -2px) rotate(1.5deg); }
+      60% { transform: translate(-3px, -2px) rotate(-1deg); }
+      80% { transform: translate(3px, 2px) rotate(1deg); }
+    }
+
+    /* MODALITÀ NOTTE */
+    body.night-mode {
+      background: #09090b;
+      color: #ffeb3b;
+    }
+    body.night-mode .login-card,
+    body.night-mode .autologin-card,
+    body.night-mode .popup-box,
+    body.night-mode .id-card,
+    body.night-mode .store-card,
+    body.night-mode .info-card-box,
+    body.night-mode .mask-option,
+    body.night-mode .chat-users,
+    body.night-mode .chat-user-btn,
+    body.night-mode .chat-main,
+    body.night-mode .missions-box,
+    body.night-mode .lb-row,
+    body.night-mode .admin-user-card {
+      background: #121216;
+      color: #ffeb3b;
+      border-color: #ffeb3b;
+      box-shadow: 8px 10px 0 #000;
+    }
+    body.night-mode .id-card,
+    body.night-mode .store-card,
+    body.night-mode .info-card-box,
+    body.night-mode .missions-box,
+    body.night-mode .lb-row,
+    body.night-mode .chat-main,
+    body.night-mode .admin-user-card {
+      animation: floatSoft 3.1s ease-in-out infinite;
+    }
+    body.night-mode .app-topbar {
+      background: #09090b;
+      color: #ffeb3b;
+      border-bottom-color: #ffeb3b;
+    }
+    body.night-mode #appScreen,
+    body.night-mode .id-wrapper {
+      background: #09090b;
+    }
+    body.night-mode .info-panel,
+    body.night-mode .currency-item,
+    body.night-mode .mission-item,
+    body.night-mode .msg-bubble,
+    body.night-mode .store-cost {
+      background: #1a1a22;
+      color: #f5f5f5;
+      border-color: #ffeb3b;
+    }
+    body.night-mode .msg-bubble.me {
+      background: #2b2600;
+      color: #ffeb3b;
+    }
+    body.night-mode input[type="text"],
+    body.night-mode input[type="number"],
+    body.night-mode select,
+    body.night-mode textarea {
+      background: #14141a;
+      color: #ffeb3b;
+      border-color: #ffeb3b;
+    }
+    body.night-mode button {
+      background: #ffeb3b;
+      color: #09090b;
+      border-color: #ffeb3b;
+    }
+    body.night-mode .chat-user-btn.selected {
+      background: #ffeb3b;
+      color: #09090b;
     }
 
     /* LOGIN & AUTO-LOGIN */
@@ -37,7 +125,29 @@
       background: #000; color: #ffeb3b; font-weight: bold; cursor: pointer;
     }
     button:hover { opacity: 0.88; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     #loginOutput { margin-top: 14px; font-size: 14px; font-weight: bold; color: #b71c1c; text-align: center; }
+
+    /* POPUP ACQUISTO / MISSIONE */
+    .popup-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 150;
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .popup-box {
+      width: 100%; max-width: 420px; background: #fff59d; border: 4px solid #000;
+      border-radius: 16px; padding: 24px; box-shadow: 8px 8px 0 #000; text-align: center;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .popup-box h3 { margin: 0; font-size: 22px; text-transform: uppercase; }
+    .popup-box p { margin: 0; font-size: 15px; font-weight: 700; }
+
+    /* JUMPSCARE BACIO RAGAZZA MORTA */
+    .kiss-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); z-index: 220;
+      align-items: center; justify-content: center; flex-direction: column; gap: 14px; color: #ff5252; text-align: center;
+    }
+    .kiss-overlay.active { display: flex; }
+    .kiss-overlay img { width: min(360px, 80vw); height: min(360px, 80vw); object-fit: contain; animation: ghostShake 0.16s infinite; }
 
     /* INTRO / TRANSIZIONE */
     #introScreen {
@@ -70,7 +180,7 @@
     .mask-free { flex-shrink: 0; display: flex; align-items: center; justify-content: center; filter: drop-shadow(5px 5px 0 #000); }
     .user-info h1 { margin: 0; font-size: 30px; line-height: 1.1; }
     .role-badge { display: inline-block; margin-top: 6px; padding: 3px 10px; border: 2px solid #000; border-radius: 99px; background: #000; color: #ffeb3b; font-size: 12px; font-weight: bold; text-transform: uppercase; }
-    .mask-label, .lock-note { margin-top: 6px; font-size: 13px; font-weight: 800; }
+    .mask-label, .lock-note, .seen-note { margin-top: 6px; font-size: 13px; font-weight: 800; }
     .info-panel { background: rgba(255, 255, 255, 0.88); border: 2.5px solid #000; border-radius: 10px; padding: 14px; margin-bottom: 18px; cursor: default; }
     .info-row { display: flex; gap: 8px; }
     #bioInput { width: 100%; resize: none; height: 44px; font-size: 14px; }
@@ -81,7 +191,7 @@
     .currency-text .c-name { font-size: 11px; font-weight: bold; text-transform: uppercase; opacity: 0.7; }
     .currency-text .c-val { font-size: 18px; font-weight: 900; }
 
-    /* MASCHERE: giganti e nitide */
+    /* MASCHERE */
     .mask-img-box {
       display: flex; align-items: center; justify-content: center;
       overflow: hidden; border-radius: 14px; flex-shrink: 0;
@@ -99,10 +209,58 @@
     }
 
     /* APP */
-    #appScreen { display: none; position: fixed; inset: 0; background: #ffeb3b; flex-direction: column; z-index: 20; }
+    #appScreen { display: none; position: fixed; inset: 0; background: #ffeb3b; flex-direction: column; z-index: 20; overflow: hidden; }
     .app-topbar { height: 62px; background: #fff176; border-bottom: 4px solid #000; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     #appHeaderTitle { font-size: 22px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; }
-    .app-content { flex: 1; overflow-y: auto; padding: 20px; display: flex; align-items: flex-start; justify-content: center; }
+    .app-content { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; align-items: stretch; justify-content: center; }
+    .app-content.chat-mode { overflow: hidden; }
+
+    /* SCENE LIBERE CON GUI INVISIBILI POSIZIONABILI */
+    .free-scene {
+      position: relative; width: 100%; max-width: 1020px; height: 100%; min-height: 520px;
+      border: 4px solid #000; border-radius: 16px; overflow: hidden; box-shadow: 7px 7px 0 #000;
+    }
+    .free-scene.cemetery {
+      background: url("assets/sfondo_cimitero.png") center/cover no-repeat, #18181f;
+    }
+    .free-scene.mountain {
+      background: url("assets/sfondo_montagna_cristallina.png") center/cover no-repeat, #121826;
+    }
+    .scene-toolbar {
+      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .scene-toolbar > * { pointer-events: auto; }
+    .scene-chip {
+      background: rgba(0, 0, 0, 0.78); color: #ffeb3b; border: 2px solid #ffeb3b;
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 900;
+    }
+    .gui-slot {
+      position: absolute; z-index: 10; background: transparent; border: none; padding: 0;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      filter: drop-shadow(3px 3px 0 #000); user-select: none; touch-action: none;
+    }
+    .gui-slot.edit-mode {
+      outline: 2px dashed #ffeb3b; border-radius: 12px; cursor: grab;
+    }
+    .gui-slot img, .gui-slot svg { width: 82px; height: 82px; object-fit: contain; pointer-events: none; }
+    .gui-count {
+      background: rgba(0,0,0,0.82); color: #ffeb3b; font-size: 11px; font-weight: 900;
+      padding: 1px 6px; border-radius: 999px; pointer-events: none;
+    }
+    .cookie-drop {
+      position: fixed; z-index: 180; width: 42px; height: 42px; pointer-events: none;
+      filter: drop-shadow(2px 2px 0 #000);
+    }
+    .wimpy-float {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 25;
+      width: min(560px, 92%); background: rgba(255, 253, 231, 0.96); color: #000;
+      border: 3px solid #000; border-radius: 12px; padding: 8px 14px; box-shadow: 5px 5px 0 #000;
+      font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
+      font-size: 15px; font-weight: 700; text-align: center;
+    }
+    .ghost-vibrating { animation: ghostShake 0.22s infinite; }
 
     /* STORE */
     .store-panel { width: 100%; max-width: 1040px; display: flex; flex-direction: column; gap: 18px; }
@@ -121,14 +279,6 @@
     .store-bottom-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
     .icon-trigger { background: transparent; border: none; padding: 0; cursor: pointer; filter: drop-shadow(3px 3px 0 #000); }
 
-    /* ZONE SPECIALI */
-    .zone-box {
-      width: 100%; max-width: 720px; background: #fff59d; border: 4px solid #000;
-      border-radius: 16px; padding: 24px; box-shadow: 7px 7px 0 #000;
-      display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;
-    }
-    .ghost-stage { min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 900; }
-
     /* HOME, INFO, CHAT, MISSIONI, ADMIN */
     .home-wrap { width: 100%; max-width: 720px; padding-bottom: 24px; }
     .home-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
@@ -144,24 +294,41 @@
     .tile-title { position: relative; z-index: 2; font-size: 15px; background: rgba(0,0,0,0.78); color: #ffeb3b; padding: 5px 10px; border-radius: 8px; border: 2px solid #000; }
     .tile-card:not(.locked) .tile-title { background: #ffeb3b; color: #000; }
 
-    .info-wrap { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 16px; }
-    .info-card-box { background: #fff59d; border: 4px solid #000; border-radius: 16px; padding: 18px; box-shadow: 6px 6px 0 #000; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-    .masks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 12px; }
+    .info-wrap { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 20px; }
+    .info-card-box { background: #fff59d; border: 4px solid #000; border-radius: 16px; padding: 18px; box-shadow: 6px 6px 0 #000; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .settings-stack { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 14px; }
+    .setting-note { font-size: 12px; opacity: 0.8; font-weight: 600; margin-top: 2px; }
+    .masks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 12px; width: 100%; }
     .mask-option { background: #fff59d; border: 3px solid #000; border-radius: 14px; padding: 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 12px; font-weight: 900; font-size: 17px; cursor: pointer; }
     .mask-option.active { background: #ffeb3b; box-shadow: 5px 5px 0 #000; }
 
-    .chat-layout { width: 100%; max-width: 980px; height: calc(100vh - 185px); min-height: 440px; display: grid; grid-template-columns: 280px 1fr; gap: 14px; }
-    .chat-users { background: #fff59d; border: 4px solid #000; border-radius: 14px; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .chat-layout { width: 100%; max-width: 980px; height: 100%; min-height: 0; display: grid; grid-template-columns: 280px 1fr; gap: 14px; overflow: hidden; }
+    .chat-users { background: #fff59d; border: 4px solid #000; border-radius: 14px; padding: 10px; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
     .chat-user-btn { display: flex; align-items: center; gap: 12px; background: #fff59d; color: #000; border: 2.5px solid #000; border-radius: 10px; padding: 8px; text-align: left; width: 100%; font-weight: 800; }
     .chat-user-btn.selected { background: #000; color: #ffeb3b; }
-    .chat-main { background: #fff59d; border: 4px solid #000; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .chat-header { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid #000; padding-bottom: 10px; cursor: pointer; font-weight: 900; font-size: 18px; }
-    .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .chat-main { background: #fff59d; border: 4px solid #000; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
+    .chat-header { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid #000; padding-bottom: 10px; cursor: pointer; font-weight: 900; font-size: 18px; flex-shrink: 0; }
+    .chat-sub { font-size: 12px; font-weight: 700; opacity: 0.8; }
+    .chat-messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+    .typing-bar { min-height: 20px; font-size: 12px; font-weight: 900; opacity: 0.85; flex-shrink: 0; }
+    .typing-dots span { display: inline-block; animation: dotJump 1.1s infinite; }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dotJump { 0%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px); } }
     .msg-bubble { background: #fff; border: 2px solid #000; border-radius: 10px; padding: 8px 12px; max-width: 78%; font-weight: 700; }
     .msg-bubble.me { align-self: flex-end; background: #ffeb3b; }
-    .chat-input-row { display: flex; gap: 8px; }
+    .emoji-bar { display: flex; flex-wrap: wrap; gap: 4px; flex-shrink: 0; }
+    .emoji-chip { padding: 4px 8px; font-size: 15px; border-radius: 8px; }
+    .chat-input-row { display: flex; gap: 8px; flex-shrink: 0; }
 
-    .lb-wrap { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 14px; }
+    .lb-wrap { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 14px; padding-bottom: 24px; }
+    .missions-box { background: #fff59d; border: 4px solid #000; border-radius: 16px; padding: 18px; box-shadow: 6px 6px 0 #000; display: flex; flex-direction: column; gap: 12px; }
+    .mission-timer { font-size: 12px; font-weight: 900; opacity: 0.85; }
+    .mission-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border: 2.5px solid #000; border-radius: 12px; padding: 12px 14px; flex-wrap: wrap; }
+    .mission-diff { display: inline-block; font-size: 10px; font-weight: 900; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; border: 2px solid #000; margin-left: 6px; }
+    .mission-diff.easy { background: #c5e1a5; color: #000; }
+    .mission-diff.hard { background: #ffab91; color: #000; }
     .lb-row { display: flex; align-items: center; gap: 18px; background: #fff59d; border: 3px solid #000; border-radius: 14px; padding: 14px 18px; box-shadow: 5px 5px 0 #000; }
     .lb-mask-wrap { position: relative; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
     .lb-rank-badge { font-size: 11px; padding: 2px 8px; background: #000; color: #ffeb3b; border-radius: 99px; font-weight: 900; margin-left: 6px; }
@@ -176,6 +343,22 @@
   </style>
 </head>
 <body>
+
+  <!-- JUMPSCARE BACIO RAGAZZA MORTA -->
+  <div class="kiss-overlay" id="kissOverlay">
+    <img src="assets/ragazza_morta.png" alt="Ragazza morta" onerror="this.replaceWith(Object.assign(document.createElement('div'),{textContent:'💋💀',style:'font-size:120px'}))">
+    <div style="font-size:28px;font-weight:900;">MUAH! (Super Raro)</div>
+  </div>
+
+  <!-- POPUP ACQUISTO / MISSIONE -->
+  <div class="popup-overlay" id="shopPopup">
+    <div class="popup-box">
+      <h3 id="shopPopupTitle">Completato!</h3>
+      <p id="shopPopupBody"></p>
+      <p id="shopPopupLeft"></p>
+      <button id="closeShopPopup">OK</button>
+    </div>
+  </div>
 
   <!-- LOGIN -->
   <div class="login-card" id="loginScreen">
@@ -211,6 +394,7 @@
           <h1 id="userName">Player</h1>
           <span class="role-badge" id="userRole">user</span>
           <div class="mask-label" id="maskName">Maschera: Default</div>
+          <div class="seen-note" id="lastSeenNote"></div>
           <div class="lock-note" id="idModeNote"></div>
         </div>
       </div>
@@ -247,7 +431,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-    import { getFirestore, collection, query, where, getDocs, doc, updateDoc, addDoc, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+    import { getFirestore, collection, query, where, getDocs, doc, updateDoc, setDoc, addDoc, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBBngfapMCA_EmALypTHUkSiPo0xVAUXwc",
@@ -268,29 +452,264 @@
     })();
 
     let myDocId = null;
+    let idModalUserId = null;
     let myRole = "user";
+    let myCardColor = "#fff59d";
+    let currentActiveTab = "Home";
+    let renderToken = 0;
     let pendingAutoDoc = null;
     let chatUnsub = null;
+    let typingUnsub = null;
+    let typingTimeout = null;
     let selectedPeerId = null;
     let viewingOtherUser = false;
     let colorIndex = 0;
+    let lastTickMs = Date.now();
+    let typeTimer = null;
+    let guiEditMode = false;
     const cardColors = ["#fff59d", "#a7ffeb", "#ffab91", "#ce93d8", "#b3e5fc", "#c5e1a5", "#ffffff"];
+    const CHAT_EMOJIS = ["😀", "😂", "💀", "🔥", "👑", "🎭", "💎", "⛏️", "👻", "💋", "❤️", "👍"];
+
+    const DEFAULT_GUI_POS = {
+      trough: { left: 46, top: 56 },
+      ghost: { left: 68, top: 36 },
+      boxTable: { left: 14, top: 54 },
+      ycMiner: { left: 82, top: 52 },
+      claimBox: { left: 82, top: 74 },
+      iron: { left: 14, top: 24 },
+      oro: { left: 25, top: 24 },
+      diamante: { left: 36, top: 24 },
+      platinium: { left: 47, top: 24 },
+      terrium: { left: 58, top: 24 },
+      noiusum: { left: 69, top: 24 },
+      leggendium: { left: 80, top: 24 }
+    };
+
+    function getGuiPositions() {
+      const saved = JSON.parse(localStorage.getItem("c14_gui_pos_v1") || "{}");
+      return { ...DEFAULT_GUI_POS, ...saved };
+    }
+
+    function saveGuiPosition(id, leftPct, topPct) {
+      const all = getGuiPositions();
+      all[id] = { left: Math.max(2, Math.min(92, leftPct)), top: Math.max(12, Math.min(82, topPct)) };
+      localStorage.setItem("c14_gui_pos_v1", JSON.stringify(all));
+    }
+
+    function enableDragOnSlots(scene) {
+      const slots = scene.querySelectorAll(".gui-slot");
+      slots.forEach(slot => {
+        const pos = getGuiPositions()[slot.dataset.id];
+        if (pos) { slot.style.left = pos.left + "%"; slot.style.top = pos.top + "%"; slot.style.transform = "translate(-50%, -50%)"; }
+        slot.classList.toggle("edit-mode", guiEditMode);
+
+        let dragging = false;
+        slot.onpointerdown = e => {
+          if (!guiEditMode) return;
+          e.preventDefault();
+          dragging = true;
+          slot.setPointerCapture(e.pointerId);
+        };
+        slot.onpointermove = e => {
+          if (!dragging || !guiEditMode) return;
+          const rect = scene.getBoundingClientRect();
+          const leftPct = ((e.clientX - rect.left) / rect.width) * 100;
+          const topPct = ((e.clientY - rect.top) / rect.height) * 100;
+          slot.style.left = leftPct + "%";
+          slot.style.top = topPct + "%";
+          saveGuiPosition(slot.dataset.id, leftPct, topPct);
+        };
+        slot.onpointerup = () => { dragging = false; };
+      });
+    }
+
+    function dropCookieIntoTrough(startEl, targetEl, onLand) {
+      const s = startEl.getBoundingClientRect();
+      const t = targetEl.getBoundingClientRect();
+      const cookie = document.createElement("div");
+      cookie.className = "cookie-drop";
+      cookie.innerHTML = `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="#c68642" stroke="#000" stroke-width="3.5"/><circle cx="14" cy="15" r="3" fill="#3e2723"/><circle cx="28" cy="14" r="2.5" fill="#3e2723"/><circle cx="22" cy="24" r="3.4" fill="#3e2723"/></svg>`;
+      document.body.appendChild(cookie);
+
+      let x = s.left + s.width / 2 - 21;
+      let y = s.top - 40;
+      let vy = -3.2;
+      const vx = ((t.left + t.width / 2 - 21) - x) / 28;
+      const targetY = t.top + t.height * 0.25;
+      let rot = 0;
+
+      const step = () => {
+        vy += 0.55;
+        x += vx;
+        y += vy;
+        rot += 14;
+        cookie.style.left = x + "px";
+        cookie.style.top = y + "px";
+        cookie.style.transform = `rotate(${rot}deg)`;
+        if (y >= targetY) {
+          cookie.remove();
+          onLand();
+          return;
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    const MINERALS_CATALOG = [
+      { key: "iron", name: "Iron", cost: 25_000, desc: "Minerale base. Puoi solo prenderlo.", weight: 38, file: "iron.png", fallback: "⚙️" },
+      { key: "oro", name: "Oro", cost: 50_000, desc: "Lingotto lucido. Puoi solo prenderlo.", weight: 26, file: "oro.png", fallback: "🟡" },
+      { key: "diamante", name: "Diamante", cost: 100_000, desc: "Pietra dura. Puoi solo prenderlo.", weight: 16, file: "diamante.png", fallback: "💎" },
+      { key: "platinium", name: "Platinium", cost: 500_000, desc: "Cosmetici. Dopo 7 giorni diventa Terrium!", weight: 10, file: "platinium.png", fallback: "🪙" },
+      { key: "terrium", name: "Terrium", cost: 1_000_000, desc: "Armatura (5) e cosmetici.", weight: 6, file: "terrium.png", fallback: "🌿" },
+      { key: "noiusum", name: "Noiusum", cost: -5_000_000, desc: "Coltello (3) e cosmetici. Oltre 7 giorni: -5M PC!", weight: 3, file: "noiusum.png", fallback: "☣️" },
+      { key: "leggendium", name: "Leggendium", cost: 3_000_000, desc: "Rarissimo! Armatura (10), Coltello (20), cosmetici.", weight: 1, file: "leggendium.png", fallback: "👑" }
+    ];
+
+    function typeInto(el, text, speed = 22) {
+      if (!el) return;
+      clearInterval(typeTimer);
+      el.textContent = "";
+      let i = 0;
+      typeTimer = setInterval(() => {
+        el.textContent += text[i] || "";
+        i++;
+        if (i >= text.length) clearInterval(typeTimer);
+      }, speed);
+    }
+
+    function playKissSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1280, ctx.currentTime + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(420, ctx.currentTime + 0.34);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.38);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.38);
+      } catch (_) {}
+    }
+
+    function triggerKissJumpscare() {
+      const overlay = document.getElementById("kissOverlay");
+      overlay.classList.add("active");
+      playKissSound();
+      setTimeout(() => overlay.classList.remove("active"), 1800);
+    }
+
+    function isNightTimeNow() { const h = new Date().getHours(); return h >= 20 || h < 7; }
+    function applyNightTheme() {
+      const autoNight = localStorage.getItem("c14_night_auto") !== "0";
+      const manualNight = localStorage.getItem("c14_night_manual") === "1";
+      const active = autoNight ? isNightTimeNow() : manualNight;
+      document.body.classList.toggle("night-mode", active);
+      return active;
+    }
+    applyNightTheme();
+    setInterval(applyNightTheme, 30000);
+
+    function formatLastSeen(userObj, isMe) {
+      if (!isMe && userObj?.hideLastSeen) return "Ultimo accesso: nascosto";
+      const ts = userObj?.lastSeen;
+      if (!ts) return "Ultimo accesso: mai";
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return "Stato: online ora";
+      const min = Math.floor(diffSec / 60);
+      if (min < 60) return `Ultimo accesso: ${min} min fa`;
+      const ore = Math.floor(min / 60);
+      if (ore < 24) return `Ultimo accesso: ${ore} ore fa`;
+      return `Ultimo accesso: ${new Date(ts).toLocaleDateString("it-IT")}`;
+    }
+
+    async function touchLastSeen() {
+      if (!myDocId) return;
+      try { await updateDoc(doc(db, "users", myDocId), { lastSeen: Date.now() }); } catch (_) {}
+    }
+    setInterval(touchLastSeen, 25000);
+
+    const DAILY_MISSIONS_POOL = [
+      { id: "bio_edit", title: "Scrivi o aggiorna la tua biografia", reward: 25000, diff: "easy" },
+      { id: "stay_30m", title: "Passa 30 minuti sul sito oggi", reward: 50000, diff: "hard" },
+      { id: "send_msg", title: "Manda un messaggio in chat a un player", reward: 25000, diff: "easy" },
+      { id: "view_other_id", title: "Guarda la Carta d'Identità di un altro player", reward: 25000, diff: "easy" },
+      { id: "buy_store", title: "Fai un acquisto nello Store", reward: 50000, diff: "hard" },
+      { id: "change_mask", title: "Cambia o seleziona la tua maschera", reward: 25000, diff: "easy" },
+      { id: "change_color", title: "Cambia il colore della tua Carta d'Identità", reward: 25000, diff: "easy" },
+      { id: "visit_home", title: "Controlla gli eventi nella Home", reward: 25000, diff: "easy" },
+      { id: "visit_lb", title: "Controlla la classifica in Missioni", reward: 25000, diff: "easy" },
+      { id: "make_friend", title: "Fai amicizia con un altro player (scrivigli in chat)", reward: 50000, diff: "hard" }
+    ];
+
+    function getTodayStr() { return new Date().toISOString().slice(0, 10); }
+    function getMissionCountdown() {
+      const now = new Date();
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      const diff = Math.max(0, midnight - now);
+      const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+    function getTodayMissions() {
+      const key = "c14_daily_missions_" + getTodayStr();
+      let saved = JSON.parse(localStorage.getItem(key) || "null");
+      if (!Array.isArray(saved) || saved.length !== 3) {
+        saved = [...DAILY_MISSIONS_POOL].sort(() => Math.random() - 0.5).slice(0, 3).map(m => m.id);
+        localStorage.setItem(key, JSON.stringify(saved));
+      }
+      return saved.map(id => DAILY_MISSIONS_POOL.find(m => m.id === id)).filter(Boolean);
+    }
+    function getMissionProgress() { return JSON.parse(localStorage.getItem("c14_mission_prog_" + getTodayStr()) || "{}"); }
+    function getClaimedMissions() { return JSON.parse(localStorage.getItem("c14_mission_claimed_" + getTodayStr()) || "{}"); }
+    function completeMissionAndRefresh(id) {
+      const key = "c14_mission_prog_" + getTodayStr();
+      const prog = getMissionProgress();
+      if (!prog[id]) { prog[id] = true; localStorage.setItem(key, JSON.stringify(prog)); }
+      if (currentActiveTab === "Missioni") renderTab("Missioni");
+    }
+    function sendBrowserNotification(title, body) {
+      if (localStorage.getItem("c14_notif_enabled") !== "1") return;
+      if ("Notification" in window && Notification.permission === "granted") new Notification(title, { body });
+    }
+    function showShopPopup(qty, itemName, remainingPc) {
+      document.getElementById("shopPopupTitle").textContent = `Grazie per aver comprato ${qty} ${itemName}!`;
+      document.getElementById("shopPopupBody").textContent = `Acquisto completato nello Store di Confusion14.`;
+      document.getElementById("shopPopupLeft").textContent = `Ti rimangono ancora ${remainingPc.toLocaleString("it-IT")} PC rimanenti.`;
+      document.getElementById("shopPopup").style.display = "flex";
+    }
+    function showMissionPopup(missionTitle, currentPc) {
+      document.getElementById("shopPopupTitle").textContent = `Hai completato ${missionTitle}!`;
+      document.getElementById("shopPopupBody").textContent = `Ricompensa missione riscattata.`;
+      document.getElementById("shopPopupLeft").textContent = `Ora hai ${currentPc.toLocaleString("it-IT")} PC attuali.`;
+      document.getElementById("shopPopup").style.display = "flex";
+    }
+    document.getElementById("closeShopPopup").onclick = () => { document.getElementById("shopPopup").style.display = "none"; };
 
     const assetImg = (file, fallback) => `<img src="assets/${file}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${fallback}',style:'font-size:52px'}))">`;
 
     const artIcons = {
       pc: `<svg viewBox="0 0 40 40"><polygon points="20,4 37,35 3,35" fill="#ffeb3b" stroke="#6a1b9a" stroke-width="5" stroke-linejoin="round"/></svg>`,
       pp: `<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`,
-      cookie: `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="#c68642" stroke="#000" stroke-width="3.5"/><circle cx="14" cy="15" r="3" fill="#3e2723"/><circle cx="28" cy="14" r="2.5" fill="#3e2723"/><circle cx="22" cy="24" r="3.4" fill="#3e2723"/><circle cx="13" cy="29" r="2.5" fill="#3e2723"/><circle cx="30" cy="29" r="2.8" fill="#3e2723"/></svg>`,
+      cookie: `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="#c68642" stroke="#000" stroke-width="3.5"/><circle cx="14" cy="15" r="3" fill="#3e2723"/><circle cx="28" cy="14" r="2.5" fill="#3e2723"/><circle cx="22" cy="24" r="3.4" fill="#3e2723"/></svg>`,
       mineralBox: `<svg viewBox="0 0 44 44"><rect x="6" y="15" width="32" height="24" rx="3" fill="#8d6e63" stroke="#000" stroke-width="3.5"/><rect x="4" y="10" width="36" height="8" rx="2" fill="#6d4c41" stroke="#000" stroke-width="3.5"/></svg>`,
       rustyKey: assetImg("rusty_key.png", "🗝️"),
       pickaxe: assetImg("pickaxe.png", "⛏️"),
       grave: assetImg("grave.png", "🪦"),
       mountain: assetImg("crystal_mountain.png", "🏔️"),
-      trough: assetImg("trough.png", "🥣"),
-      ghostPc: assetImg("ghost_pc.png", "👻"),
-      ghostPp: assetImg("ghost_pp.png", "👾"),
-      ghostBox: assetImg("ghost_box.png", "💀"),
+      trough: assetImg("mangiatoio.png", "🥣"),
+      ghostPoor: assetImg("fantasma_povero.png", "👻"),
+      madDog: assetImg("cane_rabbioso.png", "🐕"),
+      grandma: assetImg("nonnina.png", "👵"),
+      richKid: assetImg("bambino_benestante.png", "🤑"),
+      cavernicolo: assetImg("cavernicolo.png", "🪨"),
+      ragazzaMorta: assetImg("ragazza_morta.png", "💋"),
       miner: assetImg("miner.png", "🦺"),
       x2: `<div style="font-size:42px;font-weight:900;">2X</div>`
     };
@@ -323,61 +742,35 @@
 
     const MASK_VARIANTS = ["default", "destroyed", "greedy"];
     const MASK_LABELS = { default: "Default", destroyed: "Destroyed", greedy: "Greedy" };
+    const SPECIAL_MASK_USERS = [
+      { match: ["yourcoulture", "your"], slug: "your" },
+      { match: ["gab3000", "gab"], slug: "gab" },
+      { match: ["krisdreemur", "kris"], slug: "kris" },
+      { match: ["gameover", "game"], slug: "game" },
+      { match: ["mister.chicken", "mr.pollo", "pollo", "chicken"], slug: "pollo" },
+      { match: ["cavallomatto", "cavallo"], slug: "cavallo" }
+    ];
 
+    function detectSpecialMaskSlug(userObj, rawInput = "") {
+      const uname = (userObj?.username || "").toLowerCase();
+      const mname = (userObj?.maskName || "").toLowerCase();
+      const raw = (rawInput || "").toLowerCase();
+      for (const entry of SPECIAL_MASK_USERS) {
+        if (entry.match.some(k => uname.includes(k) || mname.includes(k)) || raw.endsWith("_" + entry.slug)) return entry.slug;
+      }
+      return null;
+    }
     function getMaskType(key) {
       const k = (key || "default").toLowerCase().trim().replace(/\s+/g, "_");
       return MASK_VARIANTS.find(t => k === t || k.startsWith(t + "_")) || "default";
     }
-
-    function getMaskLabel(key) {
-      return MASK_LABELS[getMaskType(key)] || "Default";
-    }
-
-    function getMaskSlugForUser(userObj, type) {
-      const cleanType = MASK_VARIANTS.includes(type) ? type : "default";
-      const uname = (userObj?.username || "").toLowerCase();
-      if (uname.includes("yourcoulture") || uname.includes("your")) return `${cleanType}_your`;
-      if (uname.includes("gab3000") || uname.includes("gab")) return `${cleanType}_gab`;
-      const baseName = (userObj?.maskName || userObj?.username || "")
-        .toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-      return baseName ? `${cleanType}_${baseName}` : cleanType;
-    }
-
+    function getMaskLabel(key) { return MASK_LABELS[getMaskType(key)] || "Default"; }
     function getMaskHtml(key, size = 96, fallbackUser = null) {
       const rawInput = (key || "default").toLowerCase().trim().replace(/\s+/g, "_");
       const type = getMaskType(rawInput);
-      const uname = (fallbackUser?.username || "").toLowerCase();
-      const isYour = uname.includes("yourcoulture") || uname.includes("your");
-      const isGab = uname.includes("gab3000") || uname.includes("gab") || rawInput.includes("_gab");
-
-      const candidates = Array.from(new Set([
-        `assets/${rawInput}.png`,
-        `assets/${rawInput}.jpg`,
-        ...(isYour ? [`assets/${type}_your.png`, `assets/${type}_your.jpg`] : []),
-        ...(isGab ? [`assets/${type}_gab.png`, `assets/${type}_gab.jpg`] : []),
-        `assets/${type}.png`,
-        `assets/${type}.jpg`
-      ]));
-
-      const first = candidates[0];
-      const rest = encodeURIComponent(JSON.stringify(candidates.slice(1)));
-
-      return `
-        <div class="mask-img-box" style="width:${size}px;height:${size}px;">
-          <img src="${first}" alt="${MASK_LABELS[type]}" data-rest="${rest}"
-               onerror="
-                 const list = JSON.parse(decodeURIComponent(this.dataset.rest || '[]'));
-                 if (list.length) {
-                   const next = list.shift();
-                   this.dataset.rest = encodeURIComponent(JSON.stringify(list));
-                   this.src = next;
-                 } else {
-                   this.style.display = 'none';
-                   this.nextElementSibling.style.display = 'flex';
-                 }
-               " />
-          <div class="mask-fallback">${MASK_LABELS[type]}</div>
-        </div>`;
+      const special = detectSpecialMaskSlug(fallbackUser, rawInput);
+      const src = special ? `assets/${type}_${special}.png` : `assets/${type}.png`;
+      return `<div class="mask-img-box" style="width:${size}px;height:${size}px;"><img src="${src}" alt="${MASK_LABELS[type]}" decoding="async" onerror="this.onerror=null;this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"/><div class="mask-fallback">${MASK_LABELS[type]}</div></div>`;
     }
 
     function playFlickerBuzz(durationMs = 110, vol = 0.07) {
@@ -387,8 +780,7 @@
         const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(115, ctx.currentTime);
+        osc.type = "sawtooth"; osc.frequency.setValueAtTime(115, ctx.currentTime);
         gain.gain.setValueAtTime(vol, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000);
         osc.connect(gain); gain.connect(ctx.destination);
@@ -400,8 +792,7 @@
       const intro = document.getElementById("introScreen");
       const logo = document.getElementById("flickerLogo");
       const tw = document.getElementById("typewriterText");
-      intro.style.display = "flex";
-      intro.classList.remove("lit", "leaving");
+      intro.style.display = "flex"; intro.classList.remove("lit", "leaving");
       tw.style.display = "none"; tw.innerHTML = "";
       for (const [on, ms] of [[1,80],[0,120],[1,120],[0,90],[1,320]]) {
         logo.classList.toggle("on", !!on);
@@ -429,35 +820,72 @@
       return "Noob";
     }
 
+    async function checkWeeklyMineralEffects(me) {
+      const minerals = { ...(me.minerals || {}) };
+      const timers = { ...(me.mineralTimers || {}) };
+      const weekMs = 7 * 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      let changed = false, notice = "";
+      let pc = me.currencies?.pc ?? me.currencies?.PC ?? 0;
+
+      if ((minerals.platinium || 0) > 0 && timers.platinium && (now - timers.platinium >= weekMs)) {
+        const qty = minerals.platinium;
+        minerals.platinium = 0;
+        minerals.terrium = (minerals.terrium || 0) + qty;
+        timers.platinium = 0; timers.terrium = now;
+        changed = true;
+        notice = `Settimana scaduta: ${qty} Platinium -> Terrium!`;
+      }
+      if ((minerals.noiusum || 0) > 0 && timers.noiusum && (now - timers.noiusum >= weekMs)) {
+        pc = Math.max(0, pc - 5_000_000);
+        timers.noiusum = now;
+        changed = true;
+        notice = "Noiusum >7 giorni: -5.000.000 PC!";
+      }
+      if (changed) await updateDoc(doc(db, "users", myDocId), { minerals, mineralTimers: timers, "currencies.pc": pc });
+      return notice;
+    }
+
     async function refreshUsers() {
       const snap = await getDocs(collection(db, "users"));
       const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       const me = list.find(u => u.id === myDocId);
       if (me) {
         myRole = (me.role || "user").toLowerCase();
+        myCardColor = me.cardColor || "#fff59d";
+        const idx = cardColors.indexOf(myCardColor);
+        if (idx >= 0) colorIndex = idx;
         document.getElementById("adminNavBtn").style.display = myRole === "admin" ? "flex" : "none";
       }
       return list;
     }
 
     function openIdModal(userObj, isReadOnly) {
-      viewingOtherUser = isReadOnly;
+      if (!userObj) return;
+      const target = { ...userObj, currencies: { ...(userObj.currencies || {}) } };
+      idModalUserId = target.id || null;
+      const actualReadOnly = Boolean(isReadOnly || (idModalUserId && myDocId && idModalUserId !== myDocId));
+      viewingOtherUser = actualReadOnly;
+      if (actualReadOnly) completeMissionAndRefresh("view_other_id");
+
       const card = document.getElementById("idCard");
-      card.classList.toggle("readonly", isReadOnly);
-      document.getElementById("idHint").textContent = isReadOnly
-        ? "Solo lettura — non puoi modificare la carta altrui"
-        : "Clicca sulla carta per cambiare colore";
-      document.getElementById("userName").textContent = userObj.username || "Player";
-      document.getElementById("userRole").textContent = userObj.role || "user";
-      document.getElementById("bioInput").value = userObj.bio || "";
-      document.getElementById("bioInput").readOnly = isReadOnly;
-      document.getElementById("saveBioBtn").style.display = isReadOnly ? "none" : "inline-block";
+      card.classList.toggle("readonly", actualReadOnly);
+      card.style.background = target.cardColor || "#fff59d";
+      document.getElementById("idHint").textContent = actualReadOnly ? "Solo lettura — colore scelto dal player" : "Clicca sulla carta per cambiare colore";
+      document.getElementById("userName").textContent = target.username || "Player";
+      document.getElementById("userRole").textContent = target.role || "user";
+      document.getElementById("lastSeenNote").textContent = formatLastSeen(target, !actualReadOnly);
+      document.getElementById("bioInput").value = target.bio || "";
+      document.getElementById("bioInput").readOnly = actualReadOnly;
+      document.getElementById("saveBioBtn").style.display = actualReadOnly ? "none" : "inline-block";
       document.getElementById("saveStatus").textContent = "";
-      document.getElementById("idModeNote").textContent = isReadOnly ? "Sola lettura" : "Account bloccato su questo dispositivo";
-      const mKey = (userObj.activeMask || "default").toLowerCase();
-      document.getElementById("maskFree").innerHTML = getMaskHtml(mKey, 210, userObj);
+      document.getElementById("idModeNote").textContent = actualReadOnly ? "Sola lettura" : "Account bloccato su questo dispositivo";
+
+      const mKey = (target.activeMask || "default").toLowerCase();
+      document.getElementById("maskFree").innerHTML = getMaskHtml(mKey, 210, target);
       document.getElementById("maskName").textContent = "Maschera: " + getMaskLabel(mKey);
-      const c = userObj.currencies || {};
+
+      const c = target.currencies;
       document.getElementById("valPC").textContent = (c.pc ?? c.PC ?? 0).toLocaleString("it-IT");
       document.getElementById("valPP").textContent = (c.pp ?? 0).toLocaleString("it-IT");
       document.getElementById("valCookie").textContent = (c.cookie ?? 0).toLocaleString("it-IT");
@@ -466,16 +894,45 @@
     }
 
     function getChatId(a, b) { return [a, b].sort().join("__"); }
+    function rollMineralFromBox() {
+      const total = MINERALS_CATALOG.reduce((sum, m) => sum + m.weight, 0);
+      let r = Math.random() * total;
+      for (const m of MINERALS_CATALOG) { r -= m.weight; if (r <= 0) return m; }
+      return MINERALS_CATALOG[0];
+    }
+
+    setInterval(() => {
+      const now = Date.now();
+      const delta = Math.min(now - lastTickMs, 35000);
+      lastTickMs = now;
+      if (document.visibilityState === "visible" && myDocId) {
+        const key = "c14_time_" + getTodayStr();
+        const total = (Number(localStorage.getItem(key)) || 0) + delta;
+        localStorage.setItem(key, String(total));
+        if (total >= 30 * 60 * 1000) completeMissionAndRefresh("stay_30m");
+      }
+      const timerEl = document.getElementById("missionCountdown");
+      if (timerEl) timerEl.textContent = getMissionCountdown();
+    }, 1000);
 
     async function renderTab(tabName) {
+      const myToken = ++renderToken;
+      currentActiveTab = tabName;
       if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+      if (typingUnsub) { typingUnsub(); typingUnsub = null; }
       document.getElementById("appHeaderTitle").textContent = tabName;
       const appContent = document.getElementById("appContent");
+      appContent.classList.toggle("chat-mode", tabName === "Chat");
       const users = await refreshUsers();
+      if (myToken !== renderToken) return;
       const me = users.find(u => u.id === myDocId) || {};
-      const c = me.currencies || {};
+      const weekNotice = myDocId ? await checkWeeklyMineralEffects(me) : "";
+      const freshMe = weekNotice ? (await refreshUsers()).find(u => u.id === myDocId) || me : me;
+      const c = freshMe.currencies || {};
+      const minerals = freshMe.minerals || {};
 
       if (tabName === "Home") {
+        completeMissionAndRefresh("visit_home");
         appContent.innerHTML = `<div class="home-wrap"><div class="home-grid">${
           homeTiles.map(t => `<div class="tile-card ${t.locked ? "locked" : ""}">${t.img ? `<img class="tile-bg" src="${t.img}" onerror="this.style.display='none'">` : ""}${t.locked ? `<div class="tile-lock-overlay"><svg width="72" height="72" viewBox="0 0 12 12" style="image-rendering:pixelated;filter:drop-shadow(3px 3px 0 #000)"><rect x="4" y="1" width="4" height="1" fill="#fff"/><rect x="3" y="2" width="1" height="3" fill="#fff"/><rect x="8" y="2" width="1" height="3" fill="#fff"/><rect x="2" y="5" width="8" height="6" fill="#fff"/><rect x="5" y="7" width="2" height="2" fill="#000"/></svg></div>` : ""}<div class="tile-title">${t.title}</div></div>`).join("")
         }</div></div>`;
@@ -515,128 +972,253 @@
             const fc = fresh.currencies || {};
             const curPc = fc.pc ?? fc.PC ?? 0;
             if (curPc < it.cost) return alert("PC insufficienti.");
-            const updates = { "currencies.pc": curPc - it.cost };
+            const newPc = curPc - it.cost;
+            const updates = { "currencies.pc": newPc };
             if (it.key === "rustyKey" || it.key === "pickaxe" || it.key === "has2x") updates[`currencies.${it.key}`] = true;
             else updates[`currencies.${it.key}`] = (fc[it.key] ?? 0) + 1;
             await updateDoc(doc(db, "users", myDocId), updates);
+            completeMissionAndRefresh("buy_store");
+            showShopPopup(1, it.name, newPc);
             renderTab("Store");
           };
         });
         const graveBtn = document.getElementById("goGraveBtn");
-        if (graveBtn) graveBtn.onclick = async () => { await runTransition("Cimitero"); renderTab("Cimitero"); };
+        if (graveBtn) graveBtn.onclick = async () => { await runTransition("Cimitero"); sendBrowserNotification("Confusion14", "Evento sbloccato: Cimitero!"); renderTab("Cimitero"); };
         const mountBtn = document.getElementById("goMountainBtn");
-        if (mountBtn) mountBtn.onclick = async () => { await runTransition("Grande Montagna Cristallina"); renderTab("Fessura"); };
+        if (mountBtn) mountBtn.onclick = async () => { await runTransition("Grande Montagna Cristallina"); sendBrowserNotification("Confusion14", "Evento sbloccato: Grande Montagna Cristallina!"); renderTab("Fessura"); };
       }
 
       else if (tabName === "Cimitero") {
         appContent.innerHTML = `
-          <div class="zone-box">
-            <h3>Cimitero</h3>
-            <button class="icon-trigger" id="troughBtn">${artIcons.trough}</button>
-            <div>Cookie disponibili: <b>${c.cookie ?? 0}</b></div>
-            <div class="ghost-stage" id="ghostStage">Clicca la mangiatoia per posare un biscotto</div>
-            <button id="backFromGrave">Torna alla Home</button>
+          <div class="free-scene cemetery" id="cemeteryScene">
+            <div class="scene-toolbar">
+              <div class="scene-chip">Cookie: ${c.cookie ?? 0}</div>
+              <div style="display:flex;gap:6px;">
+                <button id="toggleEditBtn">${guiEditMode ? "Salva posizioni" : "Posiziona GUI"}</button>
+                <button id="backFromGrave">Home</button>
+              </div>
+            </div>
+            <button class="gui-slot" data-id="trough" id="troughBtn">${artIcons.trough}</button>
+            <div class="gui-slot" data-id="ghost" id="ghostSlot" style="display:none;"></div>
+            <div class="wimpy-float" id="graveLine">Clicca la mangiatoia per far cadere un biscotto</div>
           </div>`;
+        const scene = document.getElementById("cemeteryScene");
+        enableDragOnSlots(scene);
+        document.getElementById("toggleEditBtn").onclick = () => { guiEditMode = !guiEditMode; renderTab("Cimitero"); };
         document.getElementById("backFromGrave").onclick = () => renderTab("Home");
-        document.getElementById("troughBtn").onclick = async () => {
+
+        const troughBtn = document.getElementById("troughBtn");
+        troughBtn.onclick = async () => {
+          if (guiEditMode) return;
           const cookies = c.cookie ?? 0;
           if (cookies <= 0) return alert("Non hai biscotti.");
-          const roll = Math.random();
-          let rewardText = "", ghostArt = artIcons.ghostPc, updates = { "currencies.cookie": cookies - 1 };
-          if (roll < 0.5) { updates["currencies.pc"] = (c.pc ?? 0) + 250_000; rewardText = "Fantasma Avido: +250.000 PC"; ghostArt = artIcons.ghostPc; }
-          else if (roll < 0.85) { updates["currencies.pp"] = (c.pp ?? 0) + 1; rewardText = "Fantasma Graffetta: +1 PP"; ghostArt = artIcons.ghostPp; }
-          else { updates["currencies.mineralBox"] = (c.mineralBox ?? 0) + 1; rewardText = "Fantasma Cavernicolo: +1 Mineral Box"; ghostArt = artIcons.ghostBox; }
-          await updateDoc(doc(db, "users", myDocId), updates);
-          document.getElementById("ghostStage").innerHTML = `<div class="store-art-free">${ghostArt}</div><div>${rewardText}</div>`;
+          dropCookieIntoTrough(troughBtn, troughBtn, async () => {
+            const mult = c.has2x ? 2 : 1;
+            const roll = Math.random();
+            let speech = "", ghostArt = artIcons.ghostPoor, updates = { "currencies.cookie": cookies - 1 };
+
+            if (roll < 0.03) {
+              speech = "Ragazza morta: MUAH!";
+              ghostArt = artIcons.ragazzaMorta;
+              triggerKissJumpscare();
+            } else if (roll < 0.34) {
+              const gain = 50_000 * mult;
+              let nextPc = (c.pc ?? 0) + gain;
+              if (nextPc >= 70_000_000) nextPc = 35_000_000;
+              updates["currencies.pc"] = nextPc;
+              speech = `Fantasma povero: +${gain.toLocaleString("it-IT")} PC`;
+              ghostArt = artIcons.ghostPoor;
+            } else if (roll < 0.56) {
+              updates["currencies.cookie"] = cookies;
+              speech = "Cane rabbioso: +1 biscotto";
+              ghostArt = artIcons.madDog;
+            } else if (roll < 0.78) {
+              updates["currencies.pp"] = (c.pp ?? 0) + 1;
+              speech = "Nonnina: +1 PP";
+              ghostArt = artIcons.grandma;
+            } else if (roll < 0.92) {
+              updates["currencies.mineralBox"] = (c.mineralBox ?? 0) + 1;
+              speech = "Cavernicolo: +1 Mineral Box";
+              ghostArt = artIcons.cavernicolo;
+            } else {
+              const gain = 1_000_000 * mult;
+              let nextPc = (c.pc ?? 0) + gain;
+              if (nextPc >= 70_000_000) nextPc = 35_000_000;
+              updates["currencies.pc"] = nextPc;
+              speech = `Bambino benestante: +${gain.toLocaleString("it-IT")} PC`;
+              ghostArt = artIcons.richKid;
+            }
+
+            await updateDoc(doc(db, "users", myDocId), updates);
+            const gSlot = document.getElementById("ghostSlot");
+            gSlot.style.display = "flex";
+            gSlot.classList.add("ghost-vibrating");
+            gSlot.innerHTML = ghostArt;
+            typeInto(document.getElementById("graveLine"), speech, 22);
+          });
         };
       }
 
       else if (tabName === "Fessura") {
-        const miners = me.miners || 0;
-        const today = new Date().toISOString().slice(0, 10);
-        const canClaim = miners > 0 && me.lastMinerClaim !== today;
+        const miners = freshMe.miners || 0;
+        const today = getTodayStr();
+        const canClaim = miners > 0 && freshMe.lastMinerClaim !== today;
         appContent.innerHTML = `
-          <div class="zone-box">
-            <h3>Grande Montagna Cristallina — Taverna</h3>
-            <div class="store-art-free">${artIcons.miner}</div>
-            <div>Minatori posseduti: <b>${miners}</b></div>
-            <button id="buyMinerBtn">Compra Minatore (1.000.000 PC)</button>
-            <button id="claimMinerBoxBtn" ${canClaim ? "" : "disabled"}>${canClaim ? `Riscatta ${miners} Box Gratis` : "Box giornalieri già riscattati"}</button>
-            <button id="backFromFissure">Torna alla Home</button>
+          <div class="free-scene mountain" id="mountainScene">
+            <div class="scene-toolbar">
+              <div class="scene-chip">Box: ${c.mineralBox ?? 0} · Minatori: ${miners}</div>
+              <div style="display:flex;gap:6px;">
+                <button id="toggleEditBtn">${guiEditMode ? "Salva posizioni" : "Posiziona GUI"}</button>
+                <button id="backFromFissure">Home</button>
+              </div>
+            </div>
+            <button class="gui-slot" data-id="boxTable" id="boxTableBtn" title="Apri Mineral Box">${artIcons.mineralBox}</button>
+            <button class="gui-slot" data-id="ycMiner" id="ycMinerBtn" title="Compra YC Minatore">${artIcons.miner}</button>
+            <button class="gui-slot" data-id="claimBox" id="claimBoxBtn" ${canClaim ? "" : "disabled"}>${artIcons.mineralBox}<span class="gui-count">${canClaim ? "FREE" : "OK"}</span></button>
+            ${MINERALS_CATALOG.map(m => `
+              <button class="gui-slot" data-id="${m.key}" data-tip="${m.name} (${m.cost.toLocaleString("it-IT")} PC): ${m.desc}">
+                ${assetImg(m.file, m.fallback)}
+                <span class="gui-count">${minerals[m.key] || 0}</span>
+              </button>`).join("")}
+            <div class="wimpy-float" id="mineTip">${weekNotice || "Passa sopra un oggetto o trascinalo con Posiziona GUI"}</div>
           </div>`;
+
+        const scene = document.getElementById("mountainScene");
+        enableDragOnSlots(scene);
+        const tipEl = document.getElementById("mineTip");
+        scene.querySelectorAll("[data-tip]").forEach(el => {
+          el.onmouseenter = () => typeInto(tipEl, el.dataset.tip, 16);
+        });
+        document.getElementById("toggleEditBtn").onclick = () => { guiEditMode = !guiEditMode; renderTab("Fessura"); };
         document.getElementById("backFromFissure").onclick = () => renderTab("Home");
-        document.getElementById("buyMinerBtn").onclick = async () => {
-          const pc = c.pc ?? 0;
-          if (pc < 1_000_000) return alert("PC insufficienti.");
-          await updateDoc(doc(db, "users", myDocId), { "currencies.pc": pc - 1_000_000, miners: miners + 1 });
+
+        document.getElementById("boxTableBtn").onclick = async () => {
+          if (guiEditMode) return;
+          const curBoxes = c.mineralBox ?? 0;
+          if (curBoxes <= 0) return alert("Non hai Mineral Box!");
+          const dropped = rollMineralFromBox();
+          const nextMinerals = { ...minerals, [dropped.key]: (minerals[dropped.key] || 0) + 1 };
+          const nextTimers = { ...(freshMe.mineralTimers || {}) };
+          if (dropped.key === "platinium" || dropped.key === "noiusum") nextTimers[dropped.key] = Date.now();
+          await updateDoc(doc(db, "users", myDocId), { "currencies.mineralBox": curBoxes - 1, minerals: nextMinerals, mineralTimers: nextTimers });
+          typeInto(tipEl, `Trovato: ${dropped.name}!`, 18);
           renderTab("Fessura");
         };
-        document.getElementById("claimMinerBoxBtn").onclick = async () => {
+
+        document.getElementById("ycMinerBtn").onclick = async () => {
+          if (guiEditMode) return;
+          const curPc = c.pc ?? 0;
+          if (curPc < 1_500_000) return alert("Servono 1.500.000 PC.");
+          await updateDoc(doc(db, "users", myDocId), { "currencies.pc": curPc - 1_500_000, miners: miners + 1 });
+          showShopPopup(1, "YC Minatore", curPc - 1_500_000);
+          renderTab("Fessura");
+        };
+
+        document.getElementById("claimBoxBtn").onclick = async () => {
+          if (guiEditMode || !canClaim) return;
           await updateDoc(doc(db, "users", myDocId), { "currencies.mineralBox": (c.mineralBox ?? 0) + miners, lastMinerClaim: today });
           renderTab("Fessura");
         };
       }
 
       else if (tabName === "Info") {
-        const activeType = getMaskType(me.activeMask);
+        const activeType = getMaskType(freshMe.activeMask);
+        const notifOn = localStorage.getItem("c14_notif_enabled") === "1";
+        const autoNight = localStorage.getItem("c14_night_auto") !== "0";
+        const manualNight = localStorage.getItem("c14_night_manual") === "1";
+        const hideSeen = !!freshMe.hideLastSeen;
         appContent.innerHTML = `
           <div class="info-wrap">
             <div class="info-card-box">
-              <div><b>Carta d'Identità</b><div style="font-size:12px;">2x Punti: ${c.has2x ? "ATTIVO" : "NO"}</div></div>
+              <div><b>Carta d'Identità</b><div style="font-size:12px;">2x Punti: ${c.has2x ? "ATTIVO" : "NO"} · ${formatLastSeen(freshMe, true)}</div></div>
               <button id="openIdBtn">Apri</button>
+            </div>
+            <div class="info-card-box">
+              <div class="settings-stack">
+                <b>Impostazioni</b>
+                <div class="toggle-row"><span>Notifiche</span><button id="toggleNotifBtn">${notifOn ? "ATTIVE" : "ATTIVA"}</button></div>
+                <div class="toggle-row"><span>Nascondi ultimo accesso</span><button id="toggleHideSeenBtn">${hideSeen ? "NASCOSTO" : "VISIBILE"}</button></div>
+                <div class="toggle-row"><span>Modalità Notte ora</span><button id="toggleNightNowBtn">${manualNight ? "ON" : "OFF"}</button></div>
+                <div class="toggle-row"><span>Cambio automatico Notte/Giorno</span><button id="toggleNightAutoBtn">${autoNight ? "AUTO ON" : "MANUALE"}</button></div>
+                <div class="row" style="align-items:center;">
+                  <input type="text" id="newUsernameInput" value="${freshMe.username || ""}" />
+                  <button id="changeUsernameBtn">Cambia (1.000.000 PC)</button>
+                </div>
+              </div>
             </div>
             <div class="info-card-box" style="flex-direction:column;align-items:stretch;">
               <b>Maschere</b>
               <div class="masks-grid">${
                 MASK_VARIANTS.map(type => {
-                  const slug = getMaskSlugForUser(me, type);
-                  return `<div class="mask-option ${activeType === type ? "active" : ""}" data-type="${type}" data-mask="${slug}">
-                    ${getMaskHtml(slug, 190, me)}
-                    <span>${MASK_LABELS[type]}</span>
-                  </div>`;
+                  const special = detectSpecialMaskSlug(freshMe);
+                  const slug = special ? `${type}_${special}` : type;
+                  return `<div class="mask-option ${activeType === type ? "active" : ""}" data-mask="${slug}">${getMaskHtml(slug, 190, freshMe)}<span>${MASK_LABELS[type]}</span></div>`;
                 }).join("")
               }</div>
             </div>
           </div>`;
-        document.getElementById("openIdBtn").onclick = () => openIdModal(me, false);
+        document.getElementById("openIdBtn").onclick = () => openIdModal(freshMe, false);
+        document.getElementById("toggleHideSeenBtn").onclick = async () => { await updateDoc(doc(db, "users", myDocId), { hideLastSeen: !hideSeen }); renderTab("Info"); };
+        document.getElementById("toggleNotifBtn").onclick = async () => {
+          if (!("Notification" in window)) return;
+          if (localStorage.getItem("c14_notif_enabled") === "1") { localStorage.setItem("c14_notif_enabled", "0"); renderTab("Info"); return; }
+          if ((await Notification.requestPermission()) === "granted") { localStorage.setItem("c14_notif_enabled", "1"); renderTab("Info"); }
+        };
+        document.getElementById("toggleNightNowBtn").onclick = () => { localStorage.setItem("c14_night_auto", "0"); localStorage.setItem("c14_night_manual", localStorage.getItem("c14_night_manual") === "1" ? "0" : "1"); applyNightTheme(); renderTab("Info"); };
+        document.getElementById("toggleNightAutoBtn").onclick = () => { localStorage.setItem("c14_night_auto", localStorage.getItem("c14_night_auto") !== "0" ? "0" : "1"); applyNightTheme(); renderTab("Info"); };
+        document.getElementById("changeUsernameBtn").onclick = async () => {
+          const newName = document.getElementById("newUsernameInput").value.trim();
+          const curPc = c.pc ?? c.PC ?? 0;
+          if (!newName || curPc < 1_000_000) return alert("Nome non valido o PC insufficienti.");
+          await updateDoc(doc(db, "users", myDocId), { username: newName, "currencies.pc": curPc - 1_000_000 });
+          showShopPopup(1, `Cambio Username ("${newName}")`, curPc - 1_000_000);
+          renderTab("Info");
+        };
         appContent.querySelectorAll(".mask-option").forEach(el => {
-          el.onclick = async () => {
-            await updateDoc(doc(db, "users", myDocId), { activeMask: el.dataset.mask });
-            renderTab("Info");
-          };
+          el.onclick = async () => { await updateDoc(doc(db, "users", myDocId), { activeMask: el.dataset.mask }); completeMissionAndRefresh("change_mask"); renderTab("Info"); };
         });
       }
 
       else if (tabName === "Chat") {
         const others = users.filter(u => u.id !== myDocId);
-        appContent.innerHTML = `
-          <div class="chat-layout">
-            <div class="chat-users">${others.map(u => `<button class="chat-user-btn ${selectedPeerId === u.id ? "selected" : ""}" data-peer="${u.id}"><span class="peer-mask" data-uid="${u.id}">${getMaskHtml(u.activeMask, 64, u)}</span><span>${u.username || "Player"}</span></button>`).join("")}</div>
-            <div class="chat-main" id="chatMain"><div style="margin:auto;font-weight:900;">Scegli con chi chattare</div></div>
-          </div>`;
+        appContent.innerHTML = `<div class="chat-layout"><div class="chat-users">${others.map(u => `<button class="chat-user-btn ${selectedPeerId === u.id ? "selected" : ""}" data-peer="${u.id}"><span class="peer-mask" data-uid="${u.id}">${getMaskHtml(u.activeMask, 64, u)}</span><div><div>${u.username || "Player"}</div><div class="chat-sub">${formatLastSeen(u, false)}</div></div></button>`).join("")}</div><div class="chat-main" id="chatMain"><div style="margin:auto;font-weight:900;">Scegli con chi chattare</div></div></div>`;
         appContent.querySelectorAll(".peer-mask").forEach(el => el.onclick = e => { e.stopPropagation(); const u = others.find(x => x.id === el.dataset.uid); if (u) openIdModal(u, true); });
-        appContent.querySelectorAll(".chat-user-btn").forEach(btn => btn.onclick = () => { selectedPeerId = btn.dataset.peer; renderTab("Chat").then(() => openPeerChat(others.find(x => x.id === selectedPeerId))); });
+        appContent.querySelectorAll(".chat-user-btn").forEach(btn => btn.onclick = () => { selectedPeerId = btn.dataset.peer; appContent.querySelectorAll(".chat-user-btn").forEach(b => b.classList.toggle("selected", b.dataset.peer === selectedPeerId)); openPeerChat(others.find(x => x.id === selectedPeerId)); });
         if (selectedPeerId) openPeerChat(others.find(x => x.id === selectedPeerId));
       }
 
       else if (tabName === "Missioni") {
+        completeMissionAndRefresh("visit_lb");
+        const missions = getTodayMissions(), prog = getMissionProgress(), claimed = getClaimedMissions();
         const list = users.sort((a, b) => (b.currencies?.pc ?? 0) - (a.currencies?.pc ?? 0));
         let lastPc = null, pos = 0;
-        appContent.innerHTML = `<div class="lb-wrap">${list.map(u => {
-          const pc = u.currencies?.pc ?? 0;
-          if (pc !== lastPc) { pos++; lastPc = pc; }
-          return `<div class="lb-row"><b>#${pos}</b><div class="lb-mask-wrap" data-uid="${u.id}">${getMaskHtml(u.activeMask, 96, u)}</div><div style="flex:1;"><b>${u.username || "Player"}</b><span class="lb-rank-badge">${getRank(pc)}</span><div>${pc.toLocaleString("it-IT")} PC</div></div></div>`;
-        }).join("")}</div>`;
+        appContent.innerHTML = `
+          <div class="lb-wrap">
+            <div class="missions-box">
+              <div style="display:flex;justify-content:space-between;"><b>Missioni Giornaliere</b><div class="mission-timer"><span id="missionCountdown">${getMissionCountdown()}</span></div></div>
+              ${missions.map(m => `<div class="mission-item"><div><b>${m.title}</b><span class="mission-diff ${m.diff}">${m.diff}</span><div>${m.reward.toLocaleString("it-IT")} PC</div></div><button data-claim="${m.id}" data-title="${m.title}" data-reward="${m.reward}" ${(!prog[m.id] || claimed[m.id]) ? "disabled" : ""}>${claimed[m.id] ? "Riscattata" : prog[m.id] ? "Riscatta" : "In corso"}</button></div>`).join("")}
+            </div>
+            ${list.map(u => { const pc = u.currencies?.pc ?? 0; if (pc !== lastPc) { pos++; lastPc = pc; } return `<div class="lb-row"><b>#${pos}</b><div class="lb-mask-wrap" data-uid="${u.id}">${getMaskHtml(u.activeMask, 96, u)}</div><div style="flex:1;"><b>${u.username || "Player"}</b><span class="lb-rank-badge">${getRank(pc)}</span><div>${pc.toLocaleString("it-IT")} PC</div></div></div>`; }).join("")}
+          </div>`;
+        appContent.querySelectorAll("[data-claim]").forEach(btn => {
+          btn.onclick = async () => {
+            const mId = btn.dataset.claim, cl = getClaimedMissions();
+            if (cl[mId]) return;
+            cl[mId] = true; localStorage.setItem("c14_mission_claimed_" + getTodayStr(), JSON.stringify(cl));
+            const newPc = (freshMe.currencies?.pc ?? 0) + Number(btn.dataset.reward);
+            await updateDoc(doc(db, "users", myDocId), { "currencies.pc": newPc });
+            showMissionPopup(btn.dataset.title, newPc);
+            renderTab("Missioni");
+          };
+        });
         appContent.querySelectorAll(".lb-mask-wrap").forEach(el => el.onclick = () => { const u = list.find(x => x.id === el.dataset.uid); if (u) openIdModal(u, u.id !== myDocId); });
       }
 
       else if (tabName === "Admin Panel") {
-        appContent.innerHTML = `<div class="admin-list">${users.map(u => `<div class="admin-user-card" data-uid="${u.id}"><b>${u.username || "Player"}</b> ${u.currencies?.has2x ? "[2X]" : ""} — PC: ${(u.currencies?.pc ?? 0).toLocaleString("it-IT")}<div class="admin-controls"><select class="curr-sel"><option value="pc">PC</option><option value="pp">PP</option><option value="cookie">Cookie</option><option value="mineralBox">Mineral Box</option></select><input type="number" class="curr-amt" value="1000" style="width:120px;"><button class="add-btn">Applica</button></div></div>`).join("")}</div>`;
+        appContent.innerHTML = `<div class="admin-list">${users.map(u => `<div class="admin-user-card" data-uid="${u.id}"><b>${u.username || "Player"}</b> — PC: ${(u.currencies?.pc ?? 0).toLocaleString("it-IT")}<div class="admin-controls"><select class="curr-sel"><option value="pc">PC</option><option value="pp">PP</option><option value="cookie">Cookie</option><option value="mineralBox">Mineral Box</option></select><input type="number" class="curr-amt" value="1000" style="width:120px;"><button class="add-btn">Applica</button></div></div>`).join("")}</div>`;
         appContent.querySelectorAll(".add-btn").forEach(btn => {
           btn.onclick = async () => {
-            const card = btn.closest(".admin-user-card");
-            const uid = card.dataset.uid;
-            const key = card.querySelector(".curr-sel").value;
+            const card = btn.closest(".admin-user-card"), uid = card.dataset.uid, key = card.querySelector(".curr-sel").value;
             let amt = Number(card.querySelector(".curr-amt").value) || 0;
             const target = users.find(x => x.id === uid) || {};
             if (key === "pc" && target.currencies?.has2x && amt > 0) amt *= 2;
@@ -651,18 +1233,38 @@
 
     function openPeerChat(peer) {
       if (!peer) return;
-      const main = document.getElementById("chatMain");
-      const chatId = getChatId(myDocId, peer.id);
-      let mediaRecorder = null, chunks = [];
-      main.innerHTML = `<div class="chat-header" id="peerCardBtn">${getMaskHtml(peer.activeMask, 72, peer)}<span>${peer.username || "Player"}</span></div><div class="chat-messages" id="chatMsgs"></div><div class="chat-input-row"><input type="text" id="msgInput" placeholder="Messaggio..."><button id="voiceBtn">🎤</button><button id="sendBtn">Invia</button></div>`;
-      document.getElementById("peerCardBtn").onclick = () => openIdModal(peer, true);
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+      if (typingUnsub) { typingUnsub(); typingUnsub = null; }
+      const main = document.getElementById("chatMain"), peerId = peer.id, peerName = peer.username || "Player", chatId = getChatId(myDocId, peerId);
+      let mediaRecorder = null, chunks = [], firstSnap = true;
+      main.innerHTML = `<div class="chat-header" id="peerCardBtn">${getMaskHtml(peer.activeMask, 72, peer)}<div><div>${peerName}</div><div class="chat-sub">${formatLastSeen(peer, false)}</div></div></div><div class="chat-messages" id="chatMsgs"></div><div class="typing-bar" id="typingBar"></div><div class="emoji-bar">${CHAT_EMOJIS.map(em => `<button class="emoji-chip" data-em="${em}">${em}</button>`).join("")}</div><div class="chat-input-row"><input type="text" id="msgInput" placeholder="Messaggio..."><button id="voiceBtn">🎤</button><button id="sendBtn">Invia</button></div>`;
+      document.getElementById("peerCardBtn").onclick = async () => { const freshList = await refreshUsers(); openIdModal(freshList.find(x => x.id === peerId) || peer, true); };
+      const inp = document.getElementById("msgInput");
+      main.querySelectorAll(".emoji-chip").forEach(ch => { ch.onclick = () => { inp.value += ch.dataset.em; inp.focus(); }; });
       chatUnsub = onSnapshot(query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc")), snap => {
-        const box = document.getElementById("chatMsgs");
-        if (!box) return;
+        const box = document.getElementById("chatMsgs"); if (!box) return;
+        if (!firstSnap) snap.docChanges().forEach(ch => { if (ch.type === "added" && ch.doc.data().from !== myDocId) sendBrowserNotification(`Messaggio da ${peerName}`, ch.doc.data().text || "Nota vocale"); });
+        firstSnap = false;
         box.innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="msg-bubble ${m.from === myDocId ? "me" : ""}">${m.audioData ? `<audio controls src="${m.audioData}" style="max-width:210px;"></audio>` : (m.text || "")}</div>`; }).join("");
         box.scrollTop = box.scrollHeight;
       });
-      document.getElementById("sendBtn").onclick = async () => { const inp = document.getElementById("msgInput"); if (!inp.value.trim()) return; await addDoc(collection(db, "chats", chatId, "messages"), { from: myDocId, text: inp.value.trim(), createdAt: Date.now() }); inp.value = ""; };
+      typingUnsub = onSnapshot(doc(db, "chats", chatId, "typing", "state"), snap => {
+        const bar = document.getElementById("typingBar"); if (!bar) return;
+        const data = snap.exists() ? snap.data() : {}, now = Date.now();
+        const myT = data[myDocId] && (now - data[myDocId] < 4000), peerT = data[peerId] && (now - data[peerId] < 4000);
+        const dots = `<span class="typing-dots"><span>.</span><span>.</span><span>.</span></span>`;
+        bar.innerHTML = (peerT && myT) ? `Tu e ${peerName} state scrivendo${dots}` : peerT ? `${peerName} sta scrivendo${dots}` : myT ? `Tu stai scrivendo${dots}` : "";
+      });
+      inp.addEventListener("input", async () => {
+        try { await setDoc(doc(db, "chats", chatId, "typing", "state"), { [myDocId]: Date.now() }, { merge: true }); } catch (_) {}
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(async () => { try { await setDoc(doc(db, "chats", chatId, "typing", "state"), { [myDocId]: 0 }, { merge: true }); } catch (_) {} }, 2500);
+      });
+      document.getElementById("sendBtn").onclick = async () => {
+        if (!inp.value.trim()) return;
+        await addDoc(collection(db, "chats", chatId, "messages"), { from: myDocId, text: inp.value.trim(), createdAt: Date.now() });
+        completeMissionAndRefresh("send_msg"); completeMissionAndRefresh("make_friend"); inp.value = "";
+      };
       document.getElementById("voiceBtn").onclick = async () => {
         const btn = document.getElementById("voiceBtn");
         if (!mediaRecorder) {
@@ -676,59 +1278,52 @@
     }
 
     async function enterApp(docSnap, isAuto) {
-      myDocId = docSnap.id;
-      myRole = (docSnap.data().role || "user").toLowerCase();
+      myDocId = docSnap.id; const data = docSnap.data();
+      myRole = (data.role || "user").toLowerCase(); myCardColor = data.cardColor || "#fff59d";
       document.getElementById("adminNavBtn").style.display = myRole === "admin" ? "flex" : "none";
-      document.getElementById("loginScreen").style.display = "none";
-      document.getElementById("autoLoginScreen").style.display = "none";
-      await runTransition(`Buongiorno ${docSnap.data().username || "Player"}`);
+      document.getElementById("loginScreen").style.display = "none"; document.getElementById("autoLoginScreen").style.display = "none";
+      touchLastSeen();
+      await runTransition(`Buongiorno ${data.username || "Player"}`);
       document.getElementById("appScreen").style.display = "flex";
       renderTab(isAuto ? "Home" : "Info");
     }
 
     document.getElementById("loginBtn").onclick = async () => {
-      const code = document.getElementById("codeInput").value.trim();
-      if (!code) return;
+      const code = document.getElementById("codeInput").value.trim(); if (!code) return;
       const snap = await getDocs(query(collection(db, "users"), where("accessCode", "==", code)));
       if (snap.empty) return (document.getElementById("loginOutput").textContent = "Codice non trovato!");
       const d = snap.docs[0];
       if (!d.data().boundDeviceId) await updateDoc(doc(db, "users", d.id), { boundDeviceId: deviceId });
-      localStorage.setItem("c14_locked_user", d.id);
-      enterApp(d, false);
+      localStorage.setItem("c14_locked_user", d.id); enterApp(d, false);
     };
-
     document.getElementById("autoEnterBtn").onclick = () => pendingAutoDoc && enterApp(pendingAutoDoc, true);
-
     (async () => {
-      const locked = localStorage.getItem("c14_locked_user");
-      if (!locked) return;
+      const locked = localStorage.getItem("c14_locked_user"); if (!locked) return;
       const snap = await getDocs(collection(db, "users"));
       const found = snap.docs.find(d => d.id === locked);
-      if (found) {
-        pendingAutoDoc = found;
-        document.getElementById("autoEnterBtn").textContent = `Entra come ${found.data().username || "Player"}`;
-        document.getElementById("loginScreen").style.display = "none";
-        document.getElementById("autoLoginScreen").style.display = "block";
-      }
+      if (found) { pendingAutoDoc = found; document.getElementById("autoEnterBtn").textContent = `Entra come ${found.data().username || "Player"}`; document.getElementById("loginScreen").style.display = "none"; document.getElementById("autoLoginScreen").style.display = "block"; }
     })();
 
-    document.getElementById("closeIdBtn").onclick = () => { document.getElementById("idScreen").style.display = "none"; };
-    document.getElementById("idCard").onclick = e => {
-      if (viewingOtherUser) return;
+    document.getElementById("closeIdBtn").onclick = () => {
+      if (!viewingOtherUser) document.getElementById("idCard").style.background = myCardColor || "#fff59d";
+      idModalUserId = null; viewingOtherUser = false; document.getElementById("idScreen").style.display = "none";
+    };
+    document.getElementById("idCard").onclick = async e => {
+      if (viewingOtherUser || !idModalUserId || idModalUserId !== myDocId) return;
       if (!e.target.closest("#infoPanel") && !e.target.closest("#currenciesGrid")) {
-        colorIndex = (colorIndex + 1) % cardColors.length;
-        document.getElementById("idCard").style.background = cardColors[colorIndex];
+        colorIndex = (colorIndex + 1) % cardColors.length; myCardColor = cardColors[colorIndex];
+        document.getElementById("idCard").style.background = myCardColor;
+        await updateDoc(doc(db, "users", myDocId), { cardColor: myCardColor }); completeMissionAndRefresh("change_color");
       }
     };
     document.getElementById("saveBioBtn").onclick = async () => {
-      if (viewingOtherUser) return;
+      if (viewingOtherUser || !idModalUserId || idModalUserId !== myDocId) return;
       await updateDoc(doc(db, "users", myDocId), { bio: document.getElementById("bioInput").value.trim() });
-      document.getElementById("saveStatus").textContent = "Salvato!";
+      completeMissionAndRefresh("bio_edit"); document.getElementById("saveStatus").textContent = "Salvato!";
     };
     document.querySelectorAll(".nav-btn").forEach(btn => btn.onclick = () => {
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderTab(btn.dataset.tab);
+      btn.classList.add("active"); renderTab(btn.dataset.tab);
     });
   </script>
 </body>
