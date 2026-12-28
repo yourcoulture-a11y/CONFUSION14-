@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Confusion14</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #ffeb3b;
+      color: #000000;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* LOGIN & AUTO-LOGIN */
+    .login-card, .autologin-card {
+      width: 100%; max-width: 440px; background: #fff176;
+      border: 3px solid #000; border-radius: 12px; padding: 28px; box-shadow: 6px 6px 0 #000;
+    }
+    .autologin-card { display: none; text-align: center; }
+    .login-card h2, .autologin-card h2 { margin: 0 0 18px 0; text-align: center; letter-spacing: 1.5px; text-transform: uppercase; }
+    .autologin-sub { font-size: 13px; font-weight: 700; opacity: 0.75; margin-bottom: 18px; }
+    #autoEnterBtn { width: 100%; padding: 14px 18px; font-size: 16px; }
+    .row { display: flex; gap: 10px; }
+    input[type="text"], input[type="number"], select, textarea {
+      flex: 1; padding: 12px 14px; font-size: 15px; border-radius: 8px;
+      border: 2px solid #000; background: #fff; color: #000; outline: none; font-family: inherit;
+    }
+    button {
+      padding: 12px 18px; font-size: 14px; border-radius: 8px; border: 2px solid #000;
+      background: #000; color: #ffeb3b; font-weight: bold; cursor: pointer;
+    }
+    button:hover { opacity: 0.88; }
+    #loginOutput { margin-top: 14px; font-size: 14px; font-weight: bold; color: #b71c1c; text-align: center; }
+
+    /* INTRO / TRANSIZIONE */
+    #introScreen {
+      display: none; position: fixed; inset: 0; background: #0d0d0d; z-index: 120;
+      align-items: center; justify-content: center; flex-direction: column; padding: 24px; text-align: center;
+      transition: background 0.45s ease, opacity 0.5s ease;
+    }
+    #introScreen.lit { background: #ffeb3b; }
+    #introScreen.leaving { opacity: 0; pointer-events: none; }
+    #flickerLogo { font-size: clamp(36px, 9vw, 72px); font-weight: 900; letter-spacing: 4px; text-transform: uppercase; color: #ffeb3b; opacity: 0.08; user-select: none; }
+    #flickerLogo.on { opacity: 1; text-shadow: 0 0 18px #ffeb3b, 0 0 36px rgba(255, 235, 59, 0.7); }
+    #introScreen.lit #flickerLogo { color: #000; text-shadow: none; opacity: 1; }
+    #typewriterText { margin-top: 18px; font-size: clamp(22px, 5vw, 38px); font-weight: 900; color: #000; min-height: 1.3em; display: none; }
+    .cursor { display: inline-block; width: 10px; background: #000; margin-left: 4px; animation: blink 0.75s infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* CARTA D'IDENTITÀ */
+    .id-wrapper {
+      display: none; position: fixed; inset: 0; background: rgba(255, 235, 59, 0.96); z-index: 90;
+      align-items: center; justify-content: center; flex-direction: column; gap: 14px; padding: 20px; overflow-y: auto;
+    }
+    .id-top-bar { width: 100%; max-width: 780px; display: flex; justify-content: flex-end; }
+    .id-card {
+      width: 100%; max-width: 780px; background: #fff59d; border: 4px solid #000; border-radius: 16px;
+      padding: 24px; box-shadow: 8px 8px 0 #000; cursor: pointer; user-select: none;
+    }
+    .id-card.readonly { cursor: default; }
+    .id-hint { font-size: 11px; text-transform: uppercase; font-weight: bold; opacity: 0.65; margin-bottom: 12px; text-align: right; }
+    .id-header { display: flex; align-items: center; gap: 26px; margin-bottom: 20px; flex-wrap: wrap; }
+    .mask-free { flex-shrink: 0; display: flex; align-items: center; justify-content: center; filter: drop-shadow(5px 5px 0 #000); }
+    .user-info h1 { margin: 0; font-size: 30px; line-height: 1.1; }
+    .role-badge { display: inline-block; margin-top: 6px; padding: 3px 10px; border: 2px solid #000; border-radius: 99px; background: #000; color: #ffeb3b; font-size: 12px; font-weight: bold; text-transform: uppercase; }
+    .mask-label, .lock-note { margin-top: 6px; font-size: 13px; font-weight: 800; }
+    .info-panel { background: rgba(255, 255, 255, 0.88); border: 2.5px solid #000; border-radius: 10px; padding: 14px; margin-bottom: 18px; cursor: default; }
+    .info-row { display: flex; gap: 8px; }
+    #bioInput { width: 100%; resize: none; height: 44px; font-size: 14px; }
+    #saveStatus { font-size: 12px; font-weight: bold; margin-top: 6px; color: #0a7a28; }
+    .currencies-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; cursor: default; }
+    .currency-item { display: flex; align-items: center; gap: 12px; background: #fff; border: 2.5px solid #000; border-radius: 10px; padding: 10px 14px; }
+    .currency-icon { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .currency-text .c-name { font-size: 11px; font-weight: bold; text-transform: uppercase; opacity: 0.7; }
+    .currency-text .c-val { font-size: 18px; font-weight: 900; }
+
+    /* MASCHERE: giganti e nitide */
+    .mask-img-box {
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; border-radius: 14px; flex-shrink: 0;
+    }
+    .mask-img-box img {
+      width: 100%; height: 100%; object-fit: contain;
+      image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: pixelated;
+      display: block;
+    }
+    .mask-fallback {
+      display: none; width: 100%; height: 100%;
+      align-items: center; justify-content: center; text-align: center;
+      font-size: 12px; font-weight: 900; text-transform: uppercase;
+      border: 2px dashed #000; border-radius: 10px; padding: 6px;
+    }
+
+    /* APP */
+    #appScreen { display: none; position: fixed; inset: 0; background: #ffeb3b; flex-direction: column; z-index: 20; }
+    .app-topbar { height: 62px; background: #fff176; border-bottom: 4px solid #000; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    #appHeaderTitle { font-size: 22px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; }
+    .app-content { flex: 1; overflow-y: auto; padding: 20px; display: flex; align-items: flex-start; justify-content: center; }
+
+    /* STORE */
+    .store-panel { width: 100%; max-width: 1040px; display: flex; flex-direction: column; gap: 18px; }
+    .store-carousel-wrap { width: 100%; display: flex; align-items: center; gap: 12px; }
+    .store-arrow { flex-shrink: 0; width: 48px; height: 48px; padding: 0; font-size: 28px; border-radius: 50%; }
+    .store-track { flex: 1; display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 12px 4px 18px 4px; }
+    .store-card {
+      flex: 0 0 250px; scroll-snap-align: start; background: #fff59d; border: 4px solid #000;
+      border-radius: 16px; padding: 16px; box-shadow: 6px 6px 0 #000; display: flex; flex-direction: column; gap: 10px; text-align: center;
+    }
+    .store-art-free { width: 100%; height: 112px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(3px 3px 0 #000); }
+    .store-art-free img, .store-art-free svg { width: 92px; height: 92px; object-fit: contain; image-rendering: crisp-edges; }
+    .store-name { font-size: 18px; font-weight: 900; text-transform: uppercase; }
+    .store-desc { font-size: 12px; font-weight: 700; opacity: 0.85; flex: 1; }
+    .store-cost { font-size: 15px; font-weight: 900; background: #fff176; border: 2px solid #000; border-radius: 8px; padding: 6px; }
+    .store-bottom-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .icon-trigger { background: transparent; border: none; padding: 0; cursor: pointer; filter: drop-shadow(3px 3px 0 #000); }
+
+    /* ZONE SPECIALI */
+    .zone-box {
+      width: 100%; max-width: 720px; background: #fff59d; border: 4px solid #000;
+      border-radius: 16px; padding: 24px; box-shadow: 7px 7px 0 #000;
+      display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;
+    }
+    .ghost-stage { min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 900; }
+
+    /* HOME, INFO, CHAT, MISSIONI, ADMIN */
+    .home-wrap { width: 100%; max-width: 720px; padding-bottom: 24px; }
+    .home-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .tile-card {
+      position: relative; height: 175px; background: #fff176; border: 4px solid #000; border-radius: 16px;
+      overflow: hidden; box-shadow: 6px 6px 0 #000; display: flex; flex-direction: column; align-items: center;
+      justify-content: flex-end; padding: 14px; text-align: center; font-weight: 900;
+    }
+    .tile-card.locked { background: #212121; color: #fff; }
+    .tile-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.42; pointer-events: none; }
+    .tile-card:not(.locked) .tile-bg { opacity: 0.82; }
+    .tile-lock-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .tile-title { position: relative; z-index: 2; font-size: 15px; background: rgba(0,0,0,0.78); color: #ffeb3b; padding: 5px 10px; border-radius: 8px; border: 2px solid #000; }
+    .tile-card:not(.locked) .tile-title { background: #ffeb3b; color: #000; }
+
+    .info-wrap { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 16px; }
+    .info-card-box { background: #fff59d; border: 4px solid #000; border-radius: 16px; padding: 18px; box-shadow: 6px 6px 0 #000; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .masks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 12px; }
+    .mask-option { background: #fff59d; border: 3px solid #000; border-radius: 14px; padding: 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 12px; font-weight: 900; font-size: 17px; cursor: pointer; }
+    .mask-option.active { background: #ffeb3b; box-shadow: 5px 5px 0 #000; }
+
+    .chat-layout { width: 100%; max-width: 980px; height: calc(100vh - 185px); min-height: 440px; display: grid; grid-template-columns: 280px 1fr; gap: 14px; }
+    .chat-users { background: #fff59d; border: 4px solid #000; border-radius: 14px; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .chat-user-btn { display: flex; align-items: center; gap: 12px; background: #fff59d; color: #000; border: 2.5px solid #000; border-radius: 10px; padding: 8px; text-align: left; width: 100%; font-weight: 800; }
+    .chat-user-btn.selected { background: #000; color: #ffeb3b; }
+    .chat-main { background: #fff59d; border: 4px solid #000; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-header { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid #000; padding-bottom: 10px; cursor: pointer; font-weight: 900; font-size: 18px; }
+    .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .msg-bubble { background: #fff; border: 2px solid #000; border-radius: 10px; padding: 8px 12px; max-width: 78%; font-weight: 700; }
+    .msg-bubble.me { align-self: flex-end; background: #ffeb3b; }
+    .chat-input-row { display: flex; gap: 8px; }
+
+    .lb-wrap { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 14px; }
+    .lb-row { display: flex; align-items: center; gap: 18px; background: #fff59d; border: 3px solid #000; border-radius: 14px; padding: 14px 18px; box-shadow: 5px 5px 0 #000; }
+    .lb-mask-wrap { position: relative; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .lb-rank-badge { font-size: 11px; padding: 2px 8px; background: #000; color: #ffeb3b; border-radius: 99px; font-weight: 900; margin-left: 6px; }
+    .admin-list { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 12px; }
+    .admin-user-card { background: #fff59d; border: 3px solid #000; border-radius: 12px; padding: 14px; box-shadow: 4px 4px 0 #000; }
+    .admin-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .bottom-nav { height: 76px; background: #000; border-top: 4px solid #000; display: flex; gap: 6px; padding: 6px 10px; flex-shrink: 0; }
+    .nav-btn { flex: 1 1 0; background: transparent; border: 2px solid transparent; border-radius: 10px; color: #ffeb3b; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 900; text-transform: uppercase; opacity: 0.65; transition: flex-grow 0.24s ease; }
+    .nav-btn svg { width: 22px; height: 22px; }
+    .nav-btn.active { flex-grow: 2.2; opacity: 1; background: #ffeb3b; color: #000; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div class="login-card" id="loginScreen">
+    <h2>Confusion14</h2>
+    <div class="row">
+      <input type="text" id="codeInput" placeholder="Inserisci codice segreto..." />
+      <button id="loginBtn">Entra</button>
+    </div>
+    <div id="loginOutput"></div>
+  </div>
+
+  <!-- AUTO-LOGIN -->
+  <div class="autologin-card" id="autoLoginScreen">
+    <h2>Confusion14</h2>
+    <div class="autologin-sub">Dispositivo già collegato</div>
+    <button id="autoEnterBtn">Entra come Player</button>
+  </div>
+
+  <!-- INTRO / TRANSIZIONE -->
+  <div id="introScreen">
+    <div id="flickerLogo">CONFUSION14</div>
+    <div id="typewriterText"></div>
+  </div>
+
+  <!-- CARTA D'IDENTITÀ -->
+  <div class="id-wrapper" id="idScreen">
+    <div class="id-top-bar"><button id="closeIdBtn">Chiudi</button></div>
+    <div class="id-card" id="idCard">
+      <div class="id-hint" id="idHint">Clicca sulla carta per cambiare colore</div>
+      <div class="id-header">
+        <div class="mask-free" id="maskFree"></div>
+        <div class="user-info">
+          <h1 id="userName">Player</h1>
+          <span class="role-badge" id="userRole">user</span>
+          <div class="mask-label" id="maskName">Maschera: Default</div>
+          <div class="lock-note" id="idModeNote"></div>
+        </div>
+      </div>
+      <div class="info-panel" id="infoPanel">
+        <div class="info-row">
+          <textarea id="bioInput" placeholder="Bio..."></textarea>
+          <button id="saveBioBtn">Salva</button>
+        </div>
+        <div id="saveStatus"></div>
+      </div>
+      <div class="currencies-grid" id="currenciesGrid">
+        <div class="currency-item"><div class="currency-icon" id="iconPC"></div><div class="currency-text"><div class="c-name">PC</div><div class="c-val" id="valPC">0</div></div></div>
+        <div class="currency-item"><div class="currency-icon" id="iconPP"></div><div class="currency-text"><div class="c-name">PP</div><div class="c-val" id="valPP">0</div></div></div>
+        <div class="currency-item"><div class="currency-icon" id="iconCookie"></div><div class="currency-text"><div class="c-name">Cookie</div><div class="c-val" id="valCookie">0</div></div></div>
+        <div class="currency-item"><div class="currency-icon" id="iconBox"></div><div class="currency-text"><div class="c-name">Mineral Box</div><div class="c-val" id="valBox">0</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="appScreen">
+    <div class="app-topbar"><div id="appHeaderTitle">Home</div></div>
+    <div class="app-content" id="appContent"></div>
+
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-btn" data-tab="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span></button>
+      <button class="nav-btn" data-tab="Store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg><span>Store</span></button>
+      <button class="nav-btn active" data-tab="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+      <button class="nav-btn" data-tab="Missioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21 12 18.5 16.5 21 15 13.5"/></svg><span>Missioni</span></button>
+      <button class="nav-btn" data-tab="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/></svg><span>Info</span></button>
+      <button class="nav-btn" id="adminNavBtn" style="display:none;" data-tab="Admin Panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l7 4v6c0 5-3.5 9.5-7 10-3.5-.5-7-5-7-10V6z"/></svg><span>Admin</span></button>
+    </nav>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getFirestore, collection, query, where, getDocs, doc, updateDoc, addDoc, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBBngfapMCA_EmALypTHUkSiPo0xVAUXwc",
+      authDomain: "confusion14.firebaseapp.com",
+      projectId: "confusion14",
+      storageBucket: "confusion14.firebasestorage.app",
+      messagingSenderId: "191525232787",
+      appId: "1:191525232787:web:d19db62fa363acfea3ad66"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const deviceId = (() => {
+      let id = localStorage.getItem("c14_device_id");
+      if (!id) { id = "dev_" + crypto.randomUUID(); localStorage.setItem("c14_device_id", id); }
+      return id;
+    })();
+
+    let myDocId = null;
+    let myRole = "user";
+    let pendingAutoDoc = null;
+    let chatUnsub = null;
+    let selectedPeerId = null;
+    let viewingOtherUser = false;
+    let colorIndex = 0;
+    const cardColors = ["#fff59d", "#a7ffeb", "#ffab91", "#ce93d8", "#b3e5fc", "#c5e1a5", "#ffffff"];
+
+    const assetImg = (file, fallback) => `<img src="assets/${file}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${fallback}',style:'font-size:52px'}))">`;
+
+    const artIcons = {
+      pc: `<svg viewBox="0 0 40 40"><polygon points="20,4 37,35 3,35" fill="#ffeb3b" stroke="#6a1b9a" stroke-width="5" stroke-linejoin="round"/></svg>`,
+      pp: `<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`,
+      cookie: `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="#c68642" stroke="#000" stroke-width="3.5"/><circle cx="14" cy="15" r="3" fill="#3e2723"/><circle cx="28" cy="14" r="2.5" fill="#3e2723"/><circle cx="22" cy="24" r="3.4" fill="#3e2723"/><circle cx="13" cy="29" r="2.5" fill="#3e2723"/><circle cx="30" cy="29" r="2.8" fill="#3e2723"/></svg>`,
+      mineralBox: `<svg viewBox="0 0 44 44"><rect x="6" y="15" width="32" height="24" rx="3" fill="#8d6e63" stroke="#000" stroke-width="3.5"/><rect x="4" y="10" width="36" height="8" rx="2" fill="#6d4c41" stroke="#000" stroke-width="3.5"/></svg>`,
+      rustyKey: assetImg("rusty_key.png", "🗝️"),
+      pickaxe: assetImg("pickaxe.png", "⛏️"),
+      grave: assetImg("grave.png", "🪦"),
+      mountain: assetImg("crystal_mountain.png", "🏔️"),
+      trough: assetImg("trough.png", "🥣"),
+      ghostPc: assetImg("ghost_pc.png", "👻"),
+      ghostPp: assetImg("ghost_pp.png", "👾"),
+      ghostBox: assetImg("ghost_box.png", "💀"),
+      miner: assetImg("miner.png", "🦺"),
+      x2: `<div style="font-size:42px;font-weight:900;">2X</div>`
+    };
+
+    document.getElementById("iconPC").innerHTML = artIcons.pc;
+    document.getElementById("iconPP").innerHTML = artIcons.pp;
+    document.getElementById("iconCookie").innerHTML = artIcons.cookie;
+    document.getElementById("iconBox").innerHTML = artIcons.mineralBox;
+
+    const storeItems = [
+      { name: "Cookie", key: "cookie", cost: 5_000_000, desc: "Biscotto per il cimitero.", art: artIcons.cookie },
+      { name: "Mineral Box", key: "mineralBox", cost: 500_000, desc: "Cassa minerali.", art: artIcons.mineralBox },
+      { name: "1 PP", key: "pp", cost: 300_000, desc: "Punto Graffetta.", art: artIcons.pp },
+      { name: "Rusty Key", key: "rustyKey", cost: 1_200_000, desc: "Chiave.", art: artIcons.rustyKey },
+      { name: "Pickaxe", key: "pickaxe", cost: 1_500_000, desc: "Piccone.", art: artIcons.pickaxe },
+      { name: "2x Punti", key: "has2x", cost: 2_000_000, desc: "Raddoppia tutti i punti ricevuti.", art: artIcons.x2 }
+    ];
+
+    const homeTiles = [
+      { title: "Little Vision", locked: false, img: "assets/little_vision.png" },
+      { title: "Slot 666", locked: true, img: "assets/slot_666.png" },
+      { title: "Smiley Bot", locked: true, img: "assets/smiley_bot.png" },
+      { title: "YC Quiz Show", locked: true, img: "assets/yc_quiz_show.png" },
+      { title: "Dungeon and Sasso: The Origins", locked: true, img: "assets/dungeon_and_sasso.png" },
+      { title: "Your Original Horror", locked: true, img: "assets/yoh.png" },
+      { title: "???", locked: true, img: "" },
+      { title: "???", locked: true, img: "" },
+      { title: "Dev Tab", locked: true, img: "assets/dev_tab.png" }
+    ];
+
+    const MASK_VARIANTS = ["default", "destroyed", "greedy"];
+    const MASK_LABELS = { default: "Default", destroyed: "Destroyed", greedy: "Greedy" };
+
+    function getMaskType(key) {
+      const k = (key || "default").toLowerCase().trim().replace(/\s+/g, "_");
+      return MASK_VARIANTS.find(t => k === t || k.startsWith(t + "_")) || "default";
+    }
+
+    function getMaskLabel(key) {
+      return MASK_LABELS[getMaskType(key)] || "Default";
+    }
+
+    function getMaskSlugForUser(userObj, type) {
+      const cleanType = MASK_VARIANTS.includes(type) ? type : "default";
+      const uname = (userObj?.username || "").toLowerCase();
+      if (uname.includes("yourcoulture") || uname.includes("your")) return `${cleanType}_your`;
+      if (uname.includes("gab3000") || uname.includes("gab")) return `${cleanType}_gab`;
+      const baseName = (userObj?.maskName || userObj?.username || "")
+        .toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+      return baseName ? `${cleanType}_${baseName}` : cleanType;
+    }
+
+    function getMaskHtml(key, size = 96, fallbackUser = null) {
+      const rawInput = (key || "default").toLowerCase().trim().replace(/\s+/g, "_");
+      const type = getMaskType(rawInput);
+      const uname = (fallbackUser?.username || "").toLowerCase();
+      const isYour = uname.includes("yourcoulture") || uname.includes("your");
+      const isGab = uname.includes("gab3000") || uname.includes("gab") || rawInput.includes("_gab");
+
+      const candidates = Array.from(new Set([
+        `assets/${rawInput}.png`,
+        `assets/${rawInput}.jpg`,
+        ...(isYour ? [`assets/${type}_your.png`, `assets/${type}_your.jpg`] : []),
+        ...(isGab ? [`assets/${type}_gab.png`, `assets/${type}_gab.jpg`] : []),
+        `assets/${type}.png`,
+        `assets/${type}.jpg`
+      ]));
+
+      const first = candidates[0];
+      const rest = encodeURIComponent(JSON.stringify(candidates.slice(1)));
+
+      return `
+        <div class="mask-img-box" style="width:${size}px;height:${size}px;">
+          <img src="${first}" alt="${MASK_LABELS[type]}" data-rest="${rest}"
+               onerror="
+                 const list = JSON.parse(decodeURIComponent(this.dataset.rest || '[]'));
+                 if (list.length) {
+                   const next = list.shift();
+                   this.dataset.rest = encodeURIComponent(JSON.stringify(list));
+                   this.src = next;
+                 } else {
+                   this.style.display = 'none';
+                   this.nextElementSibling.style.display = 'flex';
+                 }
+               " />
+          <div class="mask-fallback">${MASK_LABELS[type]}</div>
+        </div>`;
+    }
+
+    function playFlickerBuzz(durationMs = 110, vol = 0.07) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(115, ctx.currentTime);
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + durationMs / 1000);
+      } catch (_) {}
+    }
+
+    async function runTransition(phrase = "") {
+      const intro = document.getElementById("introScreen");
+      const logo = document.getElementById("flickerLogo");
+      const tw = document.getElementById("typewriterText");
+      intro.style.display = "flex";
+      intro.classList.remove("lit", "leaving");
+      tw.style.display = "none"; tw.innerHTML = "";
+      for (const [on, ms] of [[1,80],[0,120],[1,120],[0,90],[1,320]]) {
+        logo.classList.toggle("on", !!on);
+        if (on) playFlickerBuzz(ms);
+        await new Promise(r => setTimeout(r, ms));
+      }
+      intro.classList.add("lit");
+      if (phrase) {
+        tw.style.display = "block";
+        for (let i = 1; i <= phrase.length; i++) {
+          tw.innerHTML = `${phrase.slice(0,i)}<span class="cursor">&nbsp;</span>`;
+          await new Promise(r => setTimeout(r, 50));
+        }
+      }
+      intro.classList.add("leaving");
+      await new Promise(r => setTimeout(r, 450));
+      intro.style.display = "none";
+    }
+
+    function getRank(pc) {
+      if (pc > 14_000_000) return "Titano";
+      if (pc > 7_000_000) return "Colosso";
+      if (pc > 3_000_000) return "Socio";
+      if (pc > 2_000_000) return "Master";
+      return "Noob";
+    }
+
+    async function refreshUsers() {
+      const snap = await getDocs(collection(db, "users"));
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const me = list.find(u => u.id === myDocId);
+      if (me) {
+        myRole = (me.role || "user").toLowerCase();
+        document.getElementById("adminNavBtn").style.display = myRole === "admin" ? "flex" : "none";
+      }
+      return list;
+    }
+
+    function openIdModal(userObj, isReadOnly) {
+      viewingOtherUser = isReadOnly;
+      const card = document.getElementById("idCard");
+      card.classList.toggle("readonly", isReadOnly);
+      document.getElementById("idHint").textContent = isReadOnly
+        ? "Solo lettura — non puoi modificare la carta altrui"
+        : "Clicca sulla carta per cambiare colore";
+      document.getElementById("userName").textContent = userObj.username || "Player";
+      document.getElementById("userRole").textContent = userObj.role || "user";
+      document.getElementById("bioInput").value = userObj.bio || "";
+      document.getElementById("bioInput").readOnly = isReadOnly;
+      document.getElementById("saveBioBtn").style.display = isReadOnly ? "none" : "inline-block";
+      document.getElementById("saveStatus").textContent = "";
+      document.getElementById("idModeNote").textContent = isReadOnly ? "Sola lettura" : "Account bloccato su questo dispositivo";
+      const mKey = (userObj.activeMask || "default").toLowerCase();
+      document.getElementById("maskFree").innerHTML = getMaskHtml(mKey, 210, userObj);
+      document.getElementById("maskName").textContent = "Maschera: " + getMaskLabel(mKey);
+      const c = userObj.currencies || {};
+      document.getElementById("valPC").textContent = (c.pc ?? c.PC ?? 0).toLocaleString("it-IT");
+      document.getElementById("valPP").textContent = (c.pp ?? 0).toLocaleString("it-IT");
+      document.getElementById("valCookie").textContent = (c.cookie ?? 0).toLocaleString("it-IT");
+      document.getElementById("valBox").textContent = (c.mineralBox ?? 0).toLocaleString("it-IT");
+      document.getElementById("idScreen").style.display = "flex";
+    }
+
+    function getChatId(a, b) { return [a, b].sort().join("__"); }
+
+    async function renderTab(tabName) {
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+      document.getElementById("appHeaderTitle").textContent = tabName;
+      const appContent = document.getElementById("appContent");
+      const users = await refreshUsers();
+      const me = users.find(u => u.id === myDocId) || {};
+      const c = me.currencies || {};
+
+      if (tabName === "Home") {
+        appContent.innerHTML = `<div class="home-wrap"><div class="home-grid">${
+          homeTiles.map(t => `<div class="tile-card ${t.locked ? "locked" : ""}">${t.img ? `<img class="tile-bg" src="${t.img}" onerror="this.style.display='none'">` : ""}${t.locked ? `<div class="tile-lock-overlay"><svg width="72" height="72" viewBox="0 0 12 12" style="image-rendering:pixelated;filter:drop-shadow(3px 3px 0 #000)"><rect x="4" y="1" width="4" height="1" fill="#fff"/><rect x="3" y="2" width="1" height="3" fill="#fff"/><rect x="8" y="2" width="1" height="3" fill="#fff"/><rect x="2" y="5" width="8" height="6" fill="#fff"/><rect x="5" y="7" width="2" height="2" fill="#000"/></svg></div>` : ""}<div class="tile-title">${t.title}</div></div>`).join("")
+        }</div></div>`;
+      }
+
+      else if (tabName === "Store") {
+        const hasRustyKey = !!c.rustyKey;
+        const hasPickaxe = !!c.pickaxe;
+        appContent.innerHTML = `
+          <div class="store-panel">
+            <div class="store-carousel-wrap">
+              <button class="store-arrow" id="storePrev">‹</button>
+              <div class="store-track" id="storeTrack">${
+                storeItems.map((it, i) => `
+                  <div class="store-card">
+                    <div class="store-art-free">${it.art}</div>
+                    <div class="store-name">${it.name}</div>
+                    <div class="store-desc">${it.desc}</div>
+                    <div class="store-cost">${it.cost.toLocaleString("it-IT")} PC</div>
+                    <button data-buy="${i}">Compra</button>
+                  </div>`).join("")
+              }</div>
+              <button class="store-arrow" id="storeNext">›</button>
+            </div>
+            <div class="store-bottom-bar">
+              ${hasRustyKey ? `<button class="icon-trigger" id="goGraveBtn" title="Cimitero">${artIcons.grave}</button>` : `<div></div>`}
+              ${hasPickaxe ? `<button class="icon-trigger" id="goMountainBtn" title="Grande Montagna Cristallina">${artIcons.mountain}</button>` : `<div></div>`}
+            </div>
+          </div>`;
+        const track = document.getElementById("storeTrack");
+        document.getElementById("storePrev").onclick = () => track.scrollBy({ left: -270, behavior: "smooth" });
+        document.getElementById("storeNext").onclick = () => track.scrollBy({ left: 270, behavior: "smooth" });
+        appContent.querySelectorAll("[data-buy]").forEach(btn => {
+          btn.onclick = async () => {
+            const it = storeItems[btn.dataset.buy];
+            const fresh = (await refreshUsers()).find(u => u.id === myDocId) || {};
+            const fc = fresh.currencies || {};
+            const curPc = fc.pc ?? fc.PC ?? 0;
+            if (curPc < it.cost) return alert("PC insufficienti.");
+            const updates = { "currencies.pc": curPc - it.cost };
+            if (it.key === "rustyKey" || it.key === "pickaxe" || it.key === "has2x") updates[`currencies.${it.key}`] = true;
+            else updates[`currencies.${it.key}`] = (fc[it.key] ?? 0) + 1;
+            await updateDoc(doc(db, "users", myDocId), updates);
+            renderTab("Store");
+          };
+        });
+        const graveBtn = document.getElementById("goGraveBtn");
+        if (graveBtn) graveBtn.onclick = async () => { await runTransition("Cimitero"); renderTab("Cimitero"); };
+        const mountBtn = document.getElementById("goMountainBtn");
+        if (mountBtn) mountBtn.onclick = async () => { await runTransition("Grande Montagna Cristallina"); renderTab("Fessura"); };
+      }
+
+      else if (tabName === "Cimitero") {
+        appContent.innerHTML = `
+          <div class="zone-box">
+            <h3>Cimitero</h3>
+            <button class="icon-trigger" id="troughBtn">${artIcons.trough}</button>
+            <div>Cookie disponibili: <b>${c.cookie ?? 0}</b></div>
+            <div class="ghost-stage" id="ghostStage">Clicca la mangiatoia per posare un biscotto</div>
+            <button id="backFromGrave">Torna alla Home</button>
+          </div>`;
+        document.getElementById("backFromGrave").onclick = () => renderTab("Home");
+        document.getElementById("troughBtn").onclick = async () => {
+          const cookies = c.cookie ?? 0;
+          if (cookies <= 0) return alert("Non hai biscotti.");
+          const roll = Math.random();
+          let rewardText = "", ghostArt = artIcons.ghostPc, updates = { "currencies.cookie": cookies - 1 };
+          if (roll < 0.5) { updates["currencies.pc"] = (c.pc ?? 0) + 250_000; rewardText = "Fantasma Avido: +250.000 PC"; ghostArt = artIcons.ghostPc; }
+          else if (roll < 0.85) { updates["currencies.pp"] = (c.pp ?? 0) + 1; rewardText = "Fantasma Graffetta: +1 PP"; ghostArt = artIcons.ghostPp; }
+          else { updates["currencies.mineralBox"] = (c.mineralBox ?? 0) + 1; rewardText = "Fantasma Cavernicolo: +1 Mineral Box"; ghostArt = artIcons.ghostBox; }
+          await updateDoc(doc(db, "users", myDocId), updates);
+          document.getElementById("ghostStage").innerHTML = `<div class="store-art-free">${ghostArt}</div><div>${rewardText}</div>`;
+        };
+      }
+
+      else if (tabName === "Fessura") {
+        const miners = me.miners || 0;
+        const today = new Date().toISOString().slice(0, 10);
+        const canClaim = miners > 0 && me.lastMinerClaim !== today;
+        appContent.innerHTML = `
+          <div class="zone-box">
+            <h3>Grande Montagna Cristallina — Taverna</h3>
+            <div class="store-art-free">${artIcons.miner}</div>
+            <div>Minatori posseduti: <b>${miners}</b></div>
+            <button id="buyMinerBtn">Compra Minatore (1.000.000 PC)</button>
+            <button id="claimMinerBoxBtn" ${canClaim ? "" : "disabled"}>${canClaim ? `Riscatta ${miners} Box Gratis` : "Box giornalieri già riscattati"}</button>
+            <button id="backFromFissure">Torna alla Home</button>
+          </div>`;
+        document.getElementById("backFromFissure").onclick = () => renderTab("Home");
+        document.getElementById("buyMinerBtn").onclick = async () => {
+          const pc = c.pc ?? 0;
+          if (pc < 1_000_000) return alert("PC insufficienti.");
+          await updateDoc(doc(db, "users", myDocId), { "currencies.pc": pc - 1_000_000, miners: miners + 1 });
+          renderTab("Fessura");
+        };
+        document.getElementById("claimMinerBoxBtn").onclick = async () => {
+          await updateDoc(doc(db, "users", myDocId), { "currencies.mineralBox": (c.mineralBox ?? 0) + miners, lastMinerClaim: today });
+          renderTab("Fessura");
+        };
+      }
+
+      else if (tabName === "Info") {
+        const activeType = getMaskType(me.activeMask);
+        appContent.innerHTML = `
+          <div class="info-wrap">
+            <div class="info-card-box">
+              <div><b>Carta d'Identità</b><div style="font-size:12px;">2x Punti: ${c.has2x ? "ATTIVO" : "NO"}</div></div>
+              <button id="openIdBtn">Apri</button>
+            </div>
+            <div class="info-card-box" style="flex-direction:column;align-items:stretch;">
+              <b>Maschere</b>
+              <div class="masks-grid">${
+                MASK_VARIANTS.map(type => {
+                  const slug = getMaskSlugForUser(me, type);
+                  return `<div class="mask-option ${activeType === type ? "active" : ""}" data-type="${type}" data-mask="${slug}">
+                    ${getMaskHtml(slug, 190, me)}
+                    <span>${MASK_LABELS[type]}</span>
+                  </div>`;
+                }).join("")
+              }</div>
+            </div>
+          </div>`;
+        document.getElementById("openIdBtn").onclick = () => openIdModal(me, false);
+        appContent.querySelectorAll(".mask-option").forEach(el => {
+          el.onclick = async () => {
+            await updateDoc(doc(db, "users", myDocId), { activeMask: el.dataset.mask });
+            renderTab("Info");
+          };
+        });
+      }
+
+      else if (tabName === "Chat") {
+        const others = users.filter(u => u.id !== myDocId);
+        appContent.innerHTML = `
+          <div class="chat-layout">
+            <div class="chat-users">${others.map(u => `<button class="chat-user-btn ${selectedPeerId === u.id ? "selected" : ""}" data-peer="${u.id}"><span class="peer-mask" data-uid="${u.id}">${getMaskHtml(u.activeMask, 64, u)}</span><span>${u.username || "Player"}</span></button>`).join("")}</div>
+            <div class="chat-main" id="chatMain"><div style="margin:auto;font-weight:900;">Scegli con chi chattare</div></div>
+          </div>`;
+        appContent.querySelectorAll(".peer-mask").forEach(el => el.onclick = e => { e.stopPropagation(); const u = others.find(x => x.id === el.dataset.uid); if (u) openIdModal(u, true); });
+        appContent.querySelectorAll(".chat-user-btn").forEach(btn => btn.onclick = () => { selectedPeerId = btn.dataset.peer; renderTab("Chat").then(() => openPeerChat(others.find(x => x.id === selectedPeerId))); });
+        if (selectedPeerId) openPeerChat(others.find(x => x.id === selectedPeerId));
+      }
+
+      else if (tabName === "Missioni") {
+        const list = users.sort((a, b) => (b.currencies?.pc ?? 0) - (a.currencies?.pc ?? 0));
+        let lastPc = null, pos = 0;
+        appContent.innerHTML = `<div class="lb-wrap">${list.map(u => {
+          const pc = u.currencies?.pc ?? 0;
+          if (pc !== lastPc) { pos++; lastPc = pc; }
+          return `<div class="lb-row"><b>#${pos}</b><div class="lb-mask-wrap" data-uid="${u.id}">${getMaskHtml(u.activeMask, 96, u)}</div><div style="flex:1;"><b>${u.username || "Player"}</b><span class="lb-rank-badge">${getRank(pc)}</span><div>${pc.toLocaleString("it-IT")} PC</div></div></div>`;
+        }).join("")}</div>`;
+        appContent.querySelectorAll(".lb-mask-wrap").forEach(el => el.onclick = () => { const u = list.find(x => x.id === el.dataset.uid); if (u) openIdModal(u, u.id !== myDocId); });
+      }
+
+      else if (tabName === "Admin Panel") {
+        appContent.innerHTML = `<div class="admin-list">${users.map(u => `<div class="admin-user-card" data-uid="${u.id}"><b>${u.username || "Player"}</b> ${u.currencies?.has2x ? "[2X]" : ""} — PC: ${(u.currencies?.pc ?? 0).toLocaleString("it-IT")}<div class="admin-controls"><select class="curr-sel"><option value="pc">PC</option><option value="pp">PP</option><option value="cookie">Cookie</option><option value="mineralBox">Mineral Box</option></select><input type="number" class="curr-amt" value="1000" style="width:120px;"><button class="add-btn">Applica</button></div></div>`).join("")}</div>`;
+        appContent.querySelectorAll(".add-btn").forEach(btn => {
+          btn.onclick = async () => {
+            const card = btn.closest(".admin-user-card");
+            const uid = card.dataset.uid;
+            const key = card.querySelector(".curr-sel").value;
+            let amt = Number(card.querySelector(".curr-amt").value) || 0;
+            const target = users.find(x => x.id === uid) || {};
+            if (key === "pc" && target.currencies?.has2x && amt > 0) amt *= 2;
+            let val = (target.currencies?.[key] ?? 0) + amt;
+            if (key === "pc" && val >= 70_000_000) val = 35_000_000;
+            await updateDoc(doc(db, "users", uid), { [`currencies.${key}`]: Math.max(0, val) });
+            renderTab("Admin Panel");
+          };
+        });
+      }
+    }
+
+    function openPeerChat(peer) {
+      if (!peer) return;
+      const main = document.getElementById("chatMain");
+      const chatId = getChatId(myDocId, peer.id);
+      let mediaRecorder = null, chunks = [];
+      main.innerHTML = `<div class="chat-header" id="peerCardBtn">${getMaskHtml(peer.activeMask, 72, peer)}<span>${peer.username || "Player"}</span></div><div class="chat-messages" id="chatMsgs"></div><div class="chat-input-row"><input type="text" id="msgInput" placeholder="Messaggio..."><button id="voiceBtn">🎤</button><button id="sendBtn">Invia</button></div>`;
+      document.getElementById("peerCardBtn").onclick = () => openIdModal(peer, true);
+      chatUnsub = onSnapshot(query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc")), snap => {
+        const box = document.getElementById("chatMsgs");
+        if (!box) return;
+        box.innerHTML = snap.docs.map(d => { const m = d.data(); return `<div class="msg-bubble ${m.from === myDocId ? "me" : ""}">${m.audioData ? `<audio controls src="${m.audioData}" style="max-width:210px;"></audio>` : (m.text || "")}</div>`; }).join("");
+        box.scrollTop = box.scrollHeight;
+      });
+      document.getElementById("sendBtn").onclick = async () => { const inp = document.getElementById("msgInput"); if (!inp.value.trim()) return; await addDoc(collection(db, "chats", chatId, "messages"), { from: myDocId, text: inp.value.trim(), createdAt: Date.now() }); inp.value = ""; };
+      document.getElementById("voiceBtn").onclick = async () => {
+        const btn = document.getElementById("voiceBtn");
+        if (!mediaRecorder) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream); chunks = [];
+          mediaRecorder.ondataavailable = e => chunks.push(e.data);
+          mediaRecorder.onstop = () => { const r = new FileReader(); r.onloadend = () => addDoc(collection(db, "chats", chatId, "messages"), { from: myDocId, audioData: r.result, createdAt: Date.now() }); r.readAsDataURL(new Blob(chunks, { type: "audio/webm" })); };
+          mediaRecorder.start(); btn.textContent = "⏹";
+        } else { mediaRecorder.stop(); mediaRecorder = null; btn.textContent = "🎤"; }
+      };
+    }
+
+    async function enterApp(docSnap, isAuto) {
+      myDocId = docSnap.id;
+      myRole = (docSnap.data().role || "user").toLowerCase();
+      document.getElementById("adminNavBtn").style.display = myRole === "admin" ? "flex" : "none";
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("autoLoginScreen").style.display = "none";
+      await runTransition(`Buongiorno ${docSnap.data().username || "Player"}`);
+      document.getElementById("appScreen").style.display = "flex";
+      renderTab(isAuto ? "Home" : "Info");
+    }
+
+    document.getElementById("loginBtn").onclick = async () => {
+      const code = document.getElementById("codeInput").value.trim();
+      if (!code) return;
+      const snap = await getDocs(query(collection(db, "users"), where("accessCode", "==", code)));
+      if (snap.empty) return (document.getElementById("loginOutput").textContent = "Codice non trovato!");
+      const d = snap.docs[0];
+      if (!d.data().boundDeviceId) await updateDoc(doc(db, "users", d.id), { boundDeviceId: deviceId });
+      localStorage.setItem("c14_locked_user", d.id);
+      enterApp(d, false);
+    };
+
+    document.getElementById("autoEnterBtn").onclick = () => pendingAutoDoc && enterApp(pendingAutoDoc, true);
+
+    (async () => {
+      const locked = localStorage.getItem("c14_locked_user");
+      if (!locked) return;
+      const snap = await getDocs(collection(db, "users"));
+      const found = snap.docs.find(d => d.id === locked);
+      if (found) {
+        pendingAutoDoc = found;
+        document.getElementById("autoEnterBtn").textContent = `Entra come ${found.data().username || "Player"}`;
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("autoLoginScreen").style.display = "block";
+      }
+    })();
+
+    document.getElementById("closeIdBtn").onclick = () => { document.getElementById("idScreen").style.display = "none"; };
+    document.getElementById("idCard").onclick = e => {
+      if (viewingOtherUser) return;
+      if (!e.target.closest("#infoPanel") && !e.target.closest("#currenciesGrid")) {
+        colorIndex = (colorIndex + 1) % cardColors.length;
+        document.getElementById("idCard").style.background = cardColors[colorIndex];
+      }
+    };
+    document.getElementById("saveBioBtn").onclick = async () => {
+      if (viewingOtherUser) return;
+      await updateDoc(doc(db, "users", myDocId), { bio: document.getElementById("bioInput").value.trim() });
+      document.getElementById("saveStatus").textContent = "Salvato!";
+    };
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.onclick = () => {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderTab(btn.dataset.tab);
+    });
+  </script>
+</body>
+</html>
