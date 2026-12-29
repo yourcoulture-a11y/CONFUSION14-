@@ -76,15 +76,20 @@
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     #loginOutput { margin-top: 14px; font-size: 14px; font-weight: bold; color: #b71c1c; text-align: center; }
 
-    /* WebRTC call */
-    .call-screen-overlay { display: none; position: fixed; inset: 0; z-index: 260; background: radial-gradient(circle at top, #1f2937 0%, #090d16 70%); color: #fff; align-items: center; justify-content: center; padding: 24px; }
+    /* WebRTC call & video */
+    .call-screen-overlay { display: none; position: fixed; inset: 0; z-index: 260; background: radial-gradient(circle at top, #1f2937 0%, #090d16 70%); color: #fff; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
     .call-screen-overlay.open { display: flex; }
-    .call-card { width: min(380px, 94vw); background: rgba(17,24,39,0.94); border: 3px solid #ffeb3b; border-radius: 28px; padding: 32px 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.65); display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
-    .call-avatar { width: 112px; height: 112px; border-radius: 50%; background: #ffeb3b; color: #000; border: 4px solid #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .call-peer-name { font-size: 26px; font-weight: 900; }
+    .call-card { width: min(760px, 96vw); background: rgba(17,24,39,0.95); border: 3px solid #ffeb3b; border-radius: 28px; padding: 26px 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.65); display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+    .call-avatar { width: 104px; height: 104px; border-radius: 50%; background: #ffeb3b; color: #000; border: 4px solid #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .call-video-grid { display: none; width: 100%; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .call-video-grid.active { display: grid; }
+    .call-video-tile { position: relative; background: #05070d; border: 2px solid #ffeb3b; border-radius: 16px; overflow: hidden; min-height: 180px; display: flex; align-items: center; justify-content: center; }
+    .call-video-tile video { width: 100%; height: 100%; max-height: 300px; object-fit: cover; display: block; }
+    .call-video-label { position: absolute; left: 8px; bottom: 8px; background: rgba(0,0,0,0.75); color: #ffeb3b; font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 999px; }
+    .call-peer-name { font-size: 24px; font-weight: 900; }
     .call-status-text { font-size: 14px; font-weight: 700; color: #fde047; }
-    .call-actions { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
-    .call-btn-circle { width: 62px; height: 62px; border-radius: 50%; border: 3px solid #000; font-size: 20px; display: flex; align-items: center; justify-content: center; padding: 0; }
+    .call-actions { display: flex; gap: 12px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
+    .call-btn-circle { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #000; font-size: 20px; display: flex; align-items: center; justify-content: center; padding: 0; }
     .call-btn-circle.active-toggle { background: #fde047; color: #000; }
     .call-btn-hangup { background: #dc2626; color: #fff; }
 
@@ -304,14 +309,16 @@
   </style>
 </head>
 <body>
-  <!-- WebRTC Call -->
+  <!-- WebRTC Call & Video -->
   <div class="call-screen-overlay" id="callScreenOverlay">
     <div class="call-card">
       <div class="call-avatar" id="callAvatar">📞</div>
       <div class="call-peer-name" id="callPeerName">Player</div>
       <div class="call-status-text" id="callStatusText">Chiamando...</div>
+      <div class="call-video-grid" id="callVideoGrid"></div>
       <div class="call-actions">
         <button type="button" class="call-btn-circle" id="toggleMuteBtn" title="Muto">🎤</button>
+        <button type="button" class="call-btn-circle" id="toggleCamBtn" title="Camera">📹</button>
         <button type="button" class="call-btn-circle" id="toggleSpeakerBtn" title="Altoparlante">🔊</button>
         <button type="button" class="call-btn-circle call-btn-hangup" id="callHangupBtn" title="Chiudi">✕</button>
       </div>
@@ -322,7 +329,7 @@
   <div class="vc-modal" id="vcModeModal">
     <div class="vc-modal-card" style="text-align:center;">
       <h2 style="margin:0;color:#ffeb3b;letter-spacing:2px;">VOID CHESS</h2>
-      <div style="font-size:13px;opacity:0.85;">Vittoria vs Hacker: +150.000 PC · Vittoria Online: +350.000 PC</div>
+      <div style="font-size:13px;opacity:0.85;">Vittoria vs Hacker: 0 PC · Vittoria Online: +100.000 PC</div>
       <button id="vcVsHackerBtn">Gioca contro Hacker</button>
       <button id="vcOnlineBtn">Gioca online (Invita amico)</button>
       <button class="vc-ghost-btn" id="vcCloseModalBtn">Chiudi</button>
@@ -536,7 +543,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-    import { getFirestore, collection, query, where, getDocs, doc, updateDoc, setDoc, addDoc, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+    import { getFirestore, collection, query, where, getDocs, doc, updateDoc, setDoc, addDoc, onSnapshot, orderBy, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBBngfapMCA_EmALypTHUkSiPo0xVAUXwc",
@@ -560,8 +567,12 @@
     let renderToken = 0, pendingAutoDoc = null, chatUnsub = null, typingUnsub = null, eventsUnsub = null;
     let typingTimeout = null, selectedChat = null, viewingOtherUser = false, colorIndex = 0, lastTickMs = Date.now();
     let typeTimer = null, deferredInstallPrompt = null, swRegistration = null, claimingMissionLock = {};
+    let cachedUsers = [], cachedGroups = [];
+
+    // WebRTC DM + Group Video Call state
     let pc = null, localStream = null, activeCallId = null, callUnsub = null, candUnsub = null, incomingUnsub = null;
-    let isMuted = false, isSpeakerOn = true;
+    let groupCallId = null, groupMembersList = [], groupPeers = {}, groupCallUnsub = null, groupPeersUnsub = null, groupCandUnsubs = {};
+    let isMuted = false, isCamOn = false, isSpeakerOn = true, currentCallMode = "dm";
     const RTC_CONFIG = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 
     window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; });
@@ -725,49 +736,292 @@
     }
     async function refreshUsers() {
       const snap = await getDocs(collection(db, "users")), list = snap.docs.map(d => ({ id: d.id, ...d.data() })), me = list.find(u => u.id === myDocId);
+      cachedUsers = list;
       if (me) { myRole = (me.role || "user").toLowerCase(); myCardColor = me.cardColor || "#fff59d"; const idx = cardColors.indexOf(myCardColor); if (idx >= 0) colorIndex = idx; document.getElementById("adminNavBtn").style.display = myRole === "admin" ? "flex" : "none"; }
       return list;
     }
-    async function refreshGroups() { const snap = await getDocs(collection(db, "chatGroups")); return snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(g => Array.isArray(g.members) && g.members.includes(myDocId)); }
+    async function refreshGroups() { const snap = await getDocs(collection(db, "chatGroups")); const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(g => Array.isArray(g.members) && g.members.includes(myDocId)); cachedGroups = list; return list; }
     async function refreshFriendRequests() { const snap = await getDocs(collection(db, "friendRequests")); return snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.to === myDocId && r.status === "pending"); }
 
+    // ---------- WEBRTC AUDIO + VIDEO (DM & GROUP MESH) ----------
     function ensureRemoteAudioEl() { let el = document.getElementById("remoteCallAudio"); if (!el) { el = document.createElement("audio"); el.id = "remoteCallAudio"; el.autoplay = true; el.playsInline = true; document.body.appendChild(el); } return el; }
     function getCallId(a, b) { return "call_" + [a, b].sort().join("__"); }
+    function renderCallVideoGrid() {
+      const grid = document.getElementById("callVideoGrid");
+      const tiles = [];
+      if (localStream && localStream.getVideoTracks().length > 0 && isCamOn) {
+        tiles.push(`<div class="call-video-tile"><video id="localCallVideo" autoplay muted playsinline></video><span class="call-video-label">Tu</span></div>`);
+      }
+      if (currentCallMode === "group") {
+        Object.entries(groupPeers).forEach(([peerId, entry]) => {
+          if (entry.stream && entry.stream.getVideoTracks().length > 0) {
+            const u = cachedUsers.find(x => x.id === peerId);
+            tiles.push(`<div class="call-video-tile"><video id="remoteVid_${peerId}" autoplay playsinline></video><span class="call-video-label">${u?.username || peerId}</span></div>`);
+          }
+        });
+      } else if (pc && pc._remoteStream && pc._remoteStream.getVideoTracks().length > 0) {
+        tiles.push(`<div class="call-video-tile"><video id="remoteDmVideo" autoplay playsinline></video><span class="call-video-label">Remoto</span></div>`);
+      }
+      grid.classList.toggle("active", tiles.length > 0);
+      grid.innerHTML = tiles.join("");
+      const lv = document.getElementById("localCallVideo");
+      if (lv && localStream) lv.srcObject = localStream;
+      const rvDm = document.getElementById("remoteDmVideo");
+      if (rvDm && pc?._remoteStream) rvDm.srcObject = pc._remoteStream;
+      Object.entries(groupPeers).forEach(([peerId, entry]) => {
+        const el = document.getElementById("remoteVid_" + peerId);
+        if (el && entry.stream) el.srcObject = entry.stream;
+      });
+    }
     function cleanupCall() {
-      if (callUnsub) { callUnsub(); callUnsub = null; } if (candUnsub) { candUnsub(); candUnsub = null; }
-      if (pc) { pc.close(); pc = null; } if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-      activeCallId = null; isMuted = false; isSpeakerOn = true;
-      document.getElementById("toggleMuteBtn").classList.remove("active-toggle"); document.getElementById("toggleSpeakerBtn").classList.remove("active-toggle");
+      if (callUnsub) { callUnsub(); callUnsub = null; }
+      if (candUnsub) { candUnsub(); candUnsub = null; }
+      if (groupCallUnsub) { groupCallUnsub(); groupCallUnsub = null; }
+      if (groupPeersUnsub) { groupPeersUnsub(); groupPeersUnsub = null; }
+      Object.values(groupCandUnsubs).forEach(u => u && u());
+      groupCandUnsubs = {};
+      Object.values(groupPeers).forEach(p => { try { p.pc?.close(); } catch (_) {} });
+      groupPeers = {};
+      if (pc) { try { pc.close(); } catch (_) {} pc = null; }
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      activeCallId = null; groupCallId = null; groupMembersList = []; currentCallMode = "dm";
+      isMuted = false; isCamOn = false; isSpeakerOn = true;
+      document.getElementById("toggleMuteBtn").classList.remove("active-toggle");
+      document.getElementById("toggleMuteBtn").textContent = "🎤";
+      document.getElementById("toggleCamBtn").classList.remove("active-toggle");
+      document.getElementById("toggleCamBtn").textContent = "📹";
+      document.getElementById("toggleSpeakerBtn").classList.remove("active-toggle");
+      document.getElementById("toggleSpeakerBtn").textContent = "🔊";
+      document.getElementById("callVideoGrid").classList.remove("active");
+      document.getElementById("callVideoGrid").innerHTML = "";
       document.getElementById("callScreenOverlay").classList.remove("open");
     }
-    function openCallScreen(name, status, maskHtml) { document.getElementById("callPeerName").textContent = name || "Player"; document.getElementById("callStatusText").textContent = status; document.getElementById("callAvatar").innerHTML = maskHtml || "📞"; document.getElementById("callScreenOverlay").classList.add("open"); }
-    document.getElementById("toggleMuteBtn").onclick = () => { if (!localStream) return; isMuted = !isMuted; localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; }); document.getElementById("toggleMuteBtn").classList.toggle("active-toggle", isMuted); document.getElementById("toggleMuteBtn").textContent = isMuted ? "🔇" : "🎤"; };
-    document.getElementById("toggleSpeakerBtn").onclick = () => { const a = ensureRemoteAudioEl(); isSpeakerOn = !isSpeakerOn; a.muted = !isSpeakerOn; document.getElementById("toggleSpeakerBtn").classList.toggle("active-toggle", !isSpeakerOn); document.getElementById("toggleSpeakerBtn").textContent = isSpeakerOn ? "🔊" : "🔈"; };
-    document.getElementById("callHangupBtn").onclick = () => endCall(activeCallId);
-    async function startOutgoingCall(peerObj, peerName) {
-      if (!myDocId || !peerObj?.id) return; const callId = getCallId(myDocId, peerObj.id); activeCallId = callId;
-      openCallScreen(peerName, "Chiamando...", getMaskHtml(peerObj.activeMask, 92, peerObj));
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); pc = new RTCPeerConnection(RTC_CONFIG); localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-      const rem = ensureRemoteAudioEl(); pc.ontrack = e => { rem.srcObject = e.streams[0]; };
-      const col = collection(db, "calls", callId, "callerCandidates"); pc.onicecandidate = async e => { if (e.candidate) await addDoc(col, e.candidate.toJSON()); };
-      const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
-      await setDoc(doc(db, "calls", callId), { callerId: myDocId, calleeId: peerObj.id, status: "ringing", offer: { type: offer.type, sdp: offer.sdp }, updatedAt: Date.now() });
-      callUnsub = onSnapshot(doc(db, "calls", callId), async s => { if (!s.exists()) return cleanupCall(); const d = s.data(); if (d.status === "ended") return cleanupCall(); if (d.answer && pc && !pc.currentRemoteDescription) { await pc.setRemoteDescription(new RTCSessionDescription(d.answer)); document.getElementById("callStatusText").textContent = "In chiamata"; } });
-      candUnsub = onSnapshot(collection(db, "calls", callId, "calleeCandidates"), s => { s.docChanges().forEach(async ch => { if (ch.type === "added" && pc) await pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())); }); });
+    function openCallScreen(name, status, maskHtml) {
+      document.getElementById("callPeerName").textContent = name || "Player";
+      document.getElementById("callStatusText").textContent = status;
+      document.getElementById("callAvatar").innerHTML = maskHtml || "📞";
+      document.getElementById("callScreenOverlay").classList.add("open");
     }
+    async function acquireLocalMedia(wantVideo) {
+      if (localStream) {
+        if (wantVideo && localStream.getVideoTracks().length === 0) {
+          const vStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+          const vt = vStream.getVideoTracks()[0];
+          localStream.addTrack(vt);
+          const pcs = currentCallMode === "group" ? Object.values(groupPeers).map(x => x.pc).filter(Boolean) : (pc ? [pc] : []);
+          for (const conn of pcs) {
+            const sender = conn.getSenders().find(s => s.track && s.track.kind === "video");
+            if (sender) await sender.replaceTrack(vt); else conn.addTrack(vt, localStream);
+          }
+        }
+        return localStream;
+      }
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: wantVideo ? { facingMode: "user" } : false });
+      return localStream;
+    }
+
+    document.getElementById("toggleMuteBtn").onclick = () => {
+      if (!localStream) return;
+      isMuted = !isMuted;
+      localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
+      document.getElementById("toggleMuteBtn").classList.toggle("active-toggle", isMuted);
+      document.getElementById("toggleMuteBtn").textContent = isMuted ? "🔇" : "🎤";
+    };
+    document.getElementById("toggleCamBtn").onclick = async () => {
+      try {
+        if (!isCamOn) {
+          await acquireLocalMedia(true);
+          localStream.getVideoTracks().forEach(t => { t.enabled = true; });
+          isCamOn = true;
+          document.getElementById("toggleCamBtn").classList.add("active-toggle");
+          document.getElementById("toggleCamBtn").textContent = "📷";
+        } else {
+          localStream?.getVideoTracks().forEach(t => { t.enabled = false; });
+          isCamOn = false;
+          document.getElementById("toggleCamBtn").classList.remove("active-toggle");
+          document.getElementById("toggleCamBtn").textContent = "📹";
+        }
+        renderCallVideoGrid();
+      } catch (_) { alert("Impossibile attivare la fotocamera."); }
+    };
+    document.getElementById("toggleSpeakerBtn").onclick = () => {
+      const a = ensureRemoteAudioEl();
+      isSpeakerOn = !isSpeakerOn;
+      a.muted = !isSpeakerOn;
+      document.querySelectorAll("#callVideoGrid video:not(#localCallVideo)").forEach(v => { v.muted = !isSpeakerOn; });
+      document.getElementById("toggleSpeakerBtn").classList.toggle("active-toggle", !isSpeakerOn);
+      document.getElementById("toggleSpeakerBtn").textContent = isSpeakerOn ? "🔊" : "🔈";
+    };
+    document.getElementById("callHangupBtn").onclick = () => endCall(activeCallId);
+
+    async function startOutgoingCall(peerObj, peerName, withVideo = false) {
+      if (!myDocId || !peerObj?.id) return;
+      currentCallMode = "dm";
+      const callId = getCallId(myDocId, peerObj.id);
+      activeCallId = callId;
+      isCamOn = withVideo;
+      document.getElementById("toggleCamBtn").classList.toggle("active-toggle", withVideo);
+      openCallScreen(peerName, withVideo ? "Videochiamando..." : "Chiamando...", getMaskHtml(peerObj.activeMask, 92, peerObj));
+      await acquireLocalMedia(withVideo);
+      renderCallVideoGrid();
+      pc = new RTCPeerConnection(RTC_CONFIG);
+      pc._remoteStream = new MediaStream();
+      localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+      const remAudio = ensureRemoteAudioEl();
+      pc.ontrack = e => {
+        e.streams[0]?.getTracks().forEach(tr => pc._remoteStream.addTrack(tr));
+        remAudio.srcObject = pc._remoteStream;
+        renderCallVideoGrid();
+      };
+      const col = collection(db, "calls", callId, "callerCandidates");
+      pc.onicecandidate = async e => { if (e.candidate) await addDoc(col, e.candidate.toJSON()); };
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await setDoc(doc(db, "calls", callId), { callerId: myDocId, calleeId: peerObj.id, hasVideo: withVideo, status: "ringing", offer: { type: offer.type, sdp: offer.sdp }, updatedAt: Date.now() });
+      callUnsub = onSnapshot(doc(db, "calls", callId), async s => {
+        if (!s.exists()) return cleanupCall();
+        const d = s.data();
+        if (d.status === "ended") return cleanupCall();
+        if (d.answer && pc && !pc.currentRemoteDescription) {
+          await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
+          document.getElementById("callStatusText").textContent = "In chiamata";
+        }
+      });
+      candUnsub = onSnapshot(collection(db, "calls", callId, "calleeCandidates"), s => {
+        s.docChanges().forEach(async ch => { if (ch.type === "added" && pc) await pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())); });
+      });
+    }
+
     async function answerIncomingCall(callId, callData) {
-      activeCallId = callId; openCallScreen("In chiamata", "Connessione audio...", "📞");
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); pc = new RTCPeerConnection(RTC_CONFIG); localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-      const rem = ensureRemoteAudioEl(); pc.ontrack = e => { rem.srcObject = e.streams[0]; };
-      const col = collection(db, "calls", callId, "calleeCandidates"); pc.onicecandidate = async e => { if (e.candidate) await addDoc(col, e.candidate.toJSON()); };
-      await pc.setRemoteDescription(new RTCSessionDescription(callData.offer)); const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
+      currentCallMode = "dm";
+      activeCallId = callId;
+      const wantVideo = !!callData.hasVideo;
+      isCamOn = wantVideo;
+      document.getElementById("toggleCamBtn").classList.toggle("active-toggle", wantVideo);
+      openCallScreen("In chiamata", "Connessione...", "📞");
+      await acquireLocalMedia(wantVideo);
+      renderCallVideoGrid();
+      pc = new RTCPeerConnection(RTC_CONFIG);
+      pc._remoteStream = new MediaStream();
+      localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+      const remAudio = ensureRemoteAudioEl();
+      pc.ontrack = e => {
+        e.streams[0]?.getTracks().forEach(tr => pc._remoteStream.addTrack(tr));
+        remAudio.srcObject = pc._remoteStream;
+        renderCallVideoGrid();
+      };
+      const col = collection(db, "calls", callId, "calleeCandidates");
+      pc.onicecandidate = async e => { if (e.candidate) await addDoc(col, e.candidate.toJSON()); };
+      await pc.setRemoteDescription(new RTCSessionDescription(callData.offer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
       await setDoc(doc(db, "calls", callId), { status: "accepted", answer: { type: answer.type, sdp: answer.sdp }, updatedAt: Date.now() }, { merge: true });
       document.getElementById("callStatusText").textContent = "In chiamata";
       callUnsub = onSnapshot(doc(db, "calls", callId), s => { if (!s.exists() || s.data().status === "ended") cleanupCall(); });
-      candUnsub = onSnapshot(collection(db, "calls", callId, "callerCandidates"), s => { s.docChanges().forEach(async ch => { if (ch.type === "added" && pc) await pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())); }); });
+      candUnsub = onSnapshot(collection(db, "calls", callId, "callerCandidates"), s => {
+        s.docChanges().forEach(async ch => { if (ch.type === "added" && pc) await pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())); });
+      });
     }
-    async function endCall(callId) { const id = callId || activeCallId; if (id) { try { await setDoc(doc(db, "calls", id), { status: "ended" }, { merge: true }); } catch (_) {} } cleanupCall(); }
-    function listenIncomingCalls() { if (incomingUnsub || !myDocId) return; incomingUnsub = onSnapshot(collection(db, "calls"), snap => { snap.docChanges().forEach(ch => { if (ch.type !== "added" && ch.type !== "modified") return; const d = ch.doc.data(); if (d.calleeId === myDocId && d.status === "ringing" && !activeCallId) { playBeep(880, 0.35); if (confirm("Chiamata in arrivo in Confusion14. Vuoi rispondere?")) answerIncomingCall(ch.doc.id, d).catch(() => cleanupCall()); else endCall(ch.doc.id); } }); }); }
+
+    // Group WebRTC Mesh Call
+    async function joinGroupCall(groupObj, withVideo = false) {
+      if (!myDocId || !groupObj?.id) return;
+      currentCallMode = "group";
+      groupCallId = "gcall_" + groupObj.id;
+      activeCallId = groupCallId;
+      groupMembersList = Array.isArray(groupObj.members) ? groupObj.members : [myDocId];
+      isCamOn = withVideo;
+      document.getElementById("toggleCamBtn").classList.toggle("active-toggle", withVideo);
+      openCallScreen(`👥 ${groupObj.name}`, "Connessione al gruppo...", "👥");
+      await acquireLocalMedia(withVideo);
+      renderCallVideoGrid();
+
+      const myPeerRef = doc(db, "groupCalls", groupCallId, "peers", myDocId);
+      await setDoc(myPeerRef, { userId: myDocId, userName: window.myUserName || "Player", active: true, updatedAt: Date.now() }, { merge: true });
+
+      const ensurePeerConn = async (remoteId, isInitiator) => {
+        if (remoteId === myDocId) return;
+        if (groupPeers[remoteId]?.pc) return groupPeers[remoteId].pc;
+        const conn = new RTCPeerConnection(RTC_CONFIG);
+        const rStream = new MediaStream();
+        groupPeers[remoteId] = { pc: conn, stream: rStream };
+        localStream.getTracks().forEach(t => conn.addTrack(t, localStream));
+        const remAudio = ensureRemoteAudioEl();
+        conn.ontrack = e => {
+          e.streams[0]?.getTracks().forEach(tr => rStream.addTrack(tr));
+          remAudio.srcObject = rStream;
+          renderCallVideoGrid();
+        };
+        const pairKey = [myDocId, remoteId].sort().join("__");
+        const candCol = collection(db, "groupCalls", groupCallId, "signals", pairKey, "candidates_" + myDocId);
+        conn.onicecandidate = async e => { if (e.candidate) await addDoc(candCol, e.candidate.toJSON()); };
+        const remoteCandCol = collection(db, "groupCalls", groupCallId, "signals", pairKey, "candidates_" + remoteId);
+        if (!groupCandUnsubs[pairKey]) {
+          groupCandUnsubs[pairKey] = onSnapshot(remoteCandCol, snap => {
+            snap.docChanges().forEach(async ch => { if (ch.type === "added" && groupPeers[remoteId]?.pc) await groupPeers[remoteId].pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())).catch(() => {}); });
+          });
+        }
+        if (isInitiator) {
+          const offer = await conn.createOffer();
+          await conn.setLocalDescription(offer);
+          await setDoc(doc(db, "groupCalls", groupCallId, "signals", pairKey), { offer: { type: offer.type, sdp: offer.sdp }, offerFrom: myDocId, updatedAt: Date.now() }, { merge: true });
+        }
+        return conn;
+      };
+
+      groupPeersUnsub = onSnapshot(collection(db, "groupCalls", groupCallId, "peers"), async snap => {
+        const activeIds = snap.docs.filter(d => d.data().active && d.id !== myDocId).map(d => d.id);
+        document.getElementById("callStatusText").textContent = `In chiamata di gruppo (${activeIds.length + 1} connessi)`;
+        for (const rid of activeIds) {
+          const shouldInitiate = myDocId < rid;
+          await ensurePeerConn(rid, shouldInitiate);
+        }
+      });
+
+      groupCallUnsub = onSnapshot(collection(db, "groupCalls", groupCallId, "signals"), async snap => {
+        for (const ch of snap.docChanges()) {
+          if (ch.type !== "added" && ch.type !== "modified") continue;
+          const sig = ch.doc.data();
+          const parts = ch.doc.id.split("__");
+          const remoteId = parts[0] === myDocId ? parts[1] : parts[0];
+          if (!remoteId || remoteId === myDocId) continue;
+          const conn = await ensurePeerConn(remoteId, false);
+          if (sig.offer && sig.offerFrom === remoteId && !conn.currentRemoteDescription) {
+            await conn.setRemoteDescription(new RTCSessionDescription(sig.offer));
+            const answer = await conn.createAnswer();
+            await conn.setLocalDescription(answer);
+            await setDoc(doc(db, "groupCalls", groupCallId, "signals", ch.doc.id), { answer: { type: answer.type, sdp: answer.sdp }, answerFrom: myDocId }, { merge: true });
+          } else if (sig.answer && sig.answerFrom === remoteId && conn.signalingState === "have-local-offer") {
+            await conn.setRemoteDescription(new RTCSessionDescription(sig.answer));
+          }
+        }
+      });
+    }
+
+    async function endCall(callId) {
+      if (currentCallMode === "group" && groupCallId && myDocId) {
+        try { await deleteDoc(doc(db, "groupCalls", groupCallId, "peers", myDocId)); } catch (_) {}
+      } else {
+        const id = callId || activeCallId;
+        if (id) { try { await setDoc(doc(db, "calls", id), { status: "ended" }, { merge: true }); } catch (_) {} }
+      }
+      cleanupCall();
+    }
+    function listenIncomingCalls() {
+      if (incomingUnsub || !myDocId) return;
+      incomingUnsub = onSnapshot(collection(db, "calls"), snap => {
+        snap.docChanges().forEach(ch => {
+          if (ch.type !== "added" && ch.type !== "modified") return;
+          const d = ch.doc.data();
+          if (d.calleeId === myDocId && d.status === "ringing" && !activeCallId) {
+            playBeep(880, 0.35);
+            const label = d.hasVideo ? "Videochiamata in arrivo" : "Chiamata in arrivo";
+            if (confirm(`${label} in Confusion14. Vuoi rispondere?`)) answerIncomingCall(ch.doc.id, d).catch(() => cleanupCall());
+            else endCall(ch.doc.id);
+          }
+        });
+      });
+    }
 
     function openIdModal(u, ro) {
       if (!u) return; idModalUserId = u.id || null; const actualRO = Boolean(ro || (idModalUserId && myDocId && idModalUserId !== myDocId)); viewingOtherUser = actualRO; if (actualRO) completeMissionAndRefresh("view_other_id");
@@ -1068,7 +1322,7 @@
       else { openBtn.textContent = isKing ? "Crea il tuo Re" : "Crea nuovo pezzo"; openBtn.disabled = vc.turn !== vc.mySide || vc.gameOver; cdPill.style.display = "none"; }
       if (vc.gameOver && vc.winner === vc.mySide && !vcRewarded) {
         vcRewarded = true; completeMissionAndRefresh("win_little_vision");
-        if (vc.mode === "online") awardPcReward(350_000, "Vittoria Void Chess Online"); else awardPcReward(150_000, "Vittoria Void Chess vs Hacker");
+        if (vc.mode === "online") awardPcReward(100_000, "Vittoria Void Chess Online");
       }
     }
     function onVcSquareClick(r, c) {
@@ -1197,10 +1451,21 @@
       if (chatUnsub) { chatUnsub(); chatUnsub = null; } if (typingUnsub) { typingUnsub = null; } if (eventsUnsub) { eventsUnsub = null; }
       const main = document.getElementById("chatMain"), isGroup = selectedChat.type === "group", peer = isGroup ? null : (users.find(u => u.id === selectedChat.id) || selectedChat.peer), group = isGroup ? (groups.find(g => g.id === selectedChat.id) || selectedChat.group) : null, chatId = isGroup ? `group_${group.id}` : getChatId(myDocId, peer.id), title = isGroup ? `👥 ${group.name}` : (peer.username || "Player");
       let mediaRecorder = null, chunks = [], firstSnap = true;
-      main.innerHTML = `<div class="chat-header"><div class="chat-header-left" id="peerCardBtn">${isGroup ? `<div style="font-size:28px;">👥</div>` : getMaskHtml(peer.activeMask, 60, peer)}<div><div>${title}</div><div class="chat-sub">${isGroup ? `${group.members.length} membri` : formatLastSeen(peer, false)}</div></div></div><div style="display:flex;gap:6px;"><button id="toggleEventsBtn" style="padding:7px 10px;font-size:12px;">📅 Eventi</button><button id="callBtn" style="padding:7px 10px;font-size:12px;">📞 Chiama</button></div></div><div class="event-drawer" id="eventDrawer"><div class="row"><input type="text" id="eventTitle" placeholder="Titolo evento..." style="padding:7px;font-size:12px;" /><input type="datetime-local" id="eventDate" style="padding:7px;font-size:12px;" /><button id="addEventBtn" style="padding:7px 10px;font-size:12px;">Crea</button></div><div id="eventsList"></div></div><div class="chat-messages" id="chatMsgs"></div><div class="typing-bar" id="typingBar"></div><div class="emoji-bar">${CHAT_EMOJIS.map(em => `<button class="emoji-chip" data-em="${em}">${em}</button>`).join("")}</div><div class="chat-input-row"><input type="text" id="msgInput" placeholder="Messaggio..."><input type="file" id="imgInput" accept="image/*" style="display:none;"><button id="imgBtn">📎</button><button id="voiceBtn">🎤</button><button id="sendBtn">Invia</button></div>`;
+      main.innerHTML = `<div class="chat-header"><div class="chat-header-left" id="peerCardBtn">${isGroup ? `<div style="font-size:28px;">👥</div>` : getMaskHtml(peer.activeMask, 60, peer)}<div><div>${title}</div><div class="chat-sub">${isGroup ? `${group.members.length} membri` : formatLastSeen(peer, false)}</div></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button id="toggleEventsBtn" style="padding:7px 10px;font-size:12px;">📅 Eventi</button><button id="callBtn" style="padding:7px 10px;font-size:12px;">📞 Chiama</button><button id="videoCallBtn" style="padding:7px 10px;font-size:12px;">📹 Video</button></div></div><div class="event-drawer" id="eventDrawer"><div class="row"><input type="text" id="eventTitle" placeholder="Titolo evento..." style="padding:7px;font-size:12px;" /><input type="datetime-local" id="eventDate" style="padding:7px;font-size:12px;" /><button id="addEventBtn" style="padding:7px 10px;font-size:12px;">Crea</button></div><div id="eventsList"></div></div><div class="chat-messages" id="chatMsgs"></div><div class="typing-bar" id="typingBar"></div><div class="emoji-bar">${CHAT_EMOJIS.map(em => `<button class="emoji-chip" data-em="${em}">${em}</button>`).join("")}</div><div class="chat-input-row"><input type="text" id="msgInput" placeholder="Messaggio..."><input type="file" id="imgInput" accept="image/*" style="display:none;"><button id="imgBtn">📎</button><button id="voiceBtn">🎤</button><button id="sendBtn">Invia</button></div>`;
       document.getElementById("peerCardBtn").onclick = async () => { if (!isGroup && peer) { const fl = await refreshUsers(); openIdModal(fl.find(x => x.id === peer.id) || peer, true); } };
       document.getElementById("toggleEventsBtn").onclick = () => document.getElementById("eventDrawer").classList.toggle("open");
-      document.getElementById("callBtn").onclick = async () => { if (isGroup) return; try { await startOutgoingCall(peer, title); } catch (_) { cleanupCall(); } };
+      document.getElementById("callBtn").onclick = async () => {
+        try {
+          if (isGroup) await joinGroupCall(group, false);
+          else await startOutgoingCall(peer, title, false);
+        } catch (_) { cleanupCall(); }
+      };
+      document.getElementById("videoCallBtn").onclick = async () => {
+        try {
+          if (isGroup) await joinGroupCall(group, true);
+          else await startOutgoingCall(peer, title, true);
+        } catch (_) { cleanupCall(); }
+      };
       document.getElementById("addEventBtn").onclick = async () => { const et = document.getElementById("eventTitle").value.trim(), ed = document.getElementById("eventDate").value; if (!et || !ed) return alert("Inserisci titolo e data."); await addDoc(collection(db, "chats", chatId, "events"), { title: et, date: ed, by: myDocId, createdAt: Date.now() }); document.getElementById("eventTitle").value = ""; };
       eventsUnsub = onSnapshot(query(collection(db, "chats", chatId, "events"), orderBy("createdAt", "desc")), snap => { const el = document.getElementById("eventsList"); if (!el) return; el.innerHTML = snap.docs.map(d => `<div class="event-card">📅 ${d.data().title} — ${d.data().date.replace("T", " ")}</div>`).join("") || `<div class="chat-sub">Nessun evento</div>`; });
       const inp = document.getElementById("msgInput"); main.querySelectorAll(".emoji-chip").forEach(ch => { ch.onclick = () => { inp.value += ch.dataset.em; inp.focus(); }; });
