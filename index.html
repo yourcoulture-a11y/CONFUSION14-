@@ -133,6 +133,20 @@
     .group-editor.open { display: flex; }
     .group-editor input[type="text"], .group-editor textarea { flex: none; width: 100%; padding: 7px; font-size: 13px; }
 
+    /* Membri, non letti, risposte */
+    .unread-badge { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 99px; background: #dc2626; color: #fff; border: 2px solid #000; font-size: 11px; font-weight: 900; text-align: center; margin-left: auto; }
+    .unread-badge:empty { display: none; }
+    .nav-btn .unread-badge { position: absolute; top: 2px; right: 8px; margin: 0; }
+    .nav-btn { position: relative; }
+    .msg-tools { display: flex; gap: 4px; justify-content: flex-end; margin-top: 4px; }
+    .msg-tools button { padding: 0 6px; font-size: 11px; background: transparent !important; color: inherit !important; border: 1px solid currentColor !important; opacity: 0.6; }
+    .msg-quote { border-left: 4px solid #f97316; padding: 2px 8px; margin-bottom: 4px; font-size: 11px; opacity: 0.85; }
+    .reply-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; border-left: 4px solid #f97316; padding: 2px 8px; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+    .reply-bar.open { display: flex; }
+    .member-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; }
+    .member-row button { padding: 3px 8px; font-size: 11px; }
+    #memberPanel { max-height: 210px; overflow-y: auto; }
+
     /* Stickers & Links */
     .sticker-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; flex-shrink: 0; }
     .sticker-chip { background: #fff; border: 2px solid #000; border-radius: 10px; padding: 3px 6px; font-size: 11px; font-weight: 900; color: #000; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
@@ -444,6 +458,7 @@
       <h2 style="margin:0;color:#ffeb3b;letter-spacing:2px;">VOID CHESS</h2>
       <div style="font-size:13px;opacity:0.85;">Vittoria Online: +100.000 PC</div>
       <div style="font-weight:900;color:#fde047;">Gioca contro Hacker</div>
+      <div id="vcStatsLine" style="font-size:12px;"></div>
       <button data-level="easy">Facile · nessuna ricompensa</button>
       <button data-level="medium">Media · +50.000 PC</button>
       <button data-level="hard">Difficile · +150.000 PC</button>
@@ -567,7 +582,6 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="vc-ghost-btn" id="vcMusicBtn">Musica: ON</button>
         <button class="vc-ghost-btn" id="vcRulesBtn">Regole</button>
-        <button class="vc-ghost-btn" id="vcResetBtn">Reset</button>
         <button id="vcExitBtn" style="background:#7f1d1d;color:#fff;border-color:#7f1d1d;">Esci</button>
       </div>
     </div>
@@ -577,6 +591,7 @@
     </div>
     <div class="vc-bottom-cta">
       <button id="vcOpenForgeBtn">Crea il tuo Re</button>
+      <button id="vcRematchBtn" style="display:none;">🔁 Rivincita</button>
       <div class="vc-cooldown-pill" id="vcCooldownPill" style="display:none;">Prossimo pezzo tra: 0 turni</div>
     </div>
     <div class="vc-chat-box" id="vcChatSection" style="display:none;">
@@ -667,7 +682,7 @@
     <div class="app-topbar"><div id="appHeaderTitle">Home</div></div>
     <div class="app-content" id="appContent"></div>
     <nav class="bottom-nav" id="bottomNav">
-      <button class="nav-btn" data-tab="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span></button>
+      <button class="nav-btn" data-tab="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span><i class="unread-badge" id="navUnread" style="font-style:normal;"></i></button>
       <button class="nav-btn" data-tab="Store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg><span>Store</span></button>
       <button class="nav-btn active" data-tab="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
       <button class="nav-btn" data-tab="Missioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21 12 18.5 16.5 21 15 13.5"/></svg><span>Missioni</span></button>
@@ -929,7 +944,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-    import { getFirestore, collection, query, where, getDocs, doc, updateDoc, setDoc, addDoc, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+    import { getFirestore, collection, query, where, getDocs, doc, updateDoc, setDoc, addDoc, deleteDoc, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBBngfapMCA_EmALypTHUkSiPo0xVAUXwc",
@@ -1546,15 +1561,41 @@
       { id: "converter", label: "Convertore (+4)", delta: +4, kingOk: false }
     ];
     const SeriousMusic = (() => {
-      let enabled = true, ctx = null, timer = null, step = 0;
-      const bass = [55, 55, 65.41, 65.41, 49, 49, 51.91, 51.91, 55, 55, 73.42, 73.42, 49, 49, 43.65, 43.65];
-      const pad  = [220, 261.63, 329.63, 246.94, 220, 293.66, 329.63, 196];
+      let enabled = true, ctx = null, timer = null, step = 0, nextTime = 0, bus = null, echo = null;
+      const BEAT = 0.25; // ottavi, 120 bpm
+      // La minore: Lam - Fa - Rem - Mi (basso e accordo)
+      const CHORDS = [[110, [220, 261.63, 329.63]], [87.31, [174.61, 220, 261.63]], [73.42, [146.83, 174.61, 220]], [82.41, [164.81, 207.65, 246.94]]];
+      // Melodia di 8 battute (0 = pausa)
+      const LEAD = [659.25,0,0,587.33, 523.25,0,493.88,0, 523.25,0,0,440, 0,0,0,0, 587.33,0,0,698.46, 659.25,0,587.33,0, 493.88,0,0,415.3, 0,0,0,0,
+                    880,0,0,783.99, 659.25,0,698.46,0, 698.46,0,0,523.25, 0,0,440,0, 587.33,0,659.25,0, 698.46,0,880,0, 830.61,0,0,659.25, 0,0,0,0];
       const ensure = () => { if (!enabled) return null; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; if (!ctx) ctx = new AC(); if (ctx.state === "suspended") ctx.resume().catch(() => {}); return ctx; };
-      const playNote = (freq, dur, type, vol, cutoff = 520) => { const c = ensure(); if (!c) return; const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(freq, c.currentTime); f.type = "lowpass"; f.frequency.setValueAtTime(cutoff, c.currentTime); g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.linearRampToValueAtTime(vol, c.currentTime + 0.14); g.gain.exponentialRampToValueAtTime(0.0008, c.currentTime + dur); o.connect(f); f.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + dur + 0.03); };
-      const start = () => { if (timer || !enabled) return; timer = setInterval(() => { if (!enabled) return; const b = bass[step % bass.length]; playNote(b, 2.3, "sawtooth", 0.022, 240); playNote(b * 2, 1.8, "triangle", 0.018, 380); if (step % 2 === 0) playNote(pad[(step / 2) % pad.length], 3.1, "sine", 0.024, 680); if (step % 4 === 2) playNote(b * 3, 1.2, "triangle", 0.012, 520); step++; }, 1750); };
-      const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
-      const sfx = (freq, dur, type = "triangle", vol = 0.12) => { const c = ensure(); if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(freq, c.currentTime); g.gain.setValueAtTime(vol, c.currentTime); g.gain.exponentialRampToValueAtTime(0.0008, c.currentTime + dur); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + dur); };
-      return { unlock: () => { ensure(); start(); }, toggle: () => { enabled = !enabled; if (enabled) { ensure(); start(); } else stop(); return enabled; }, stop, place: () => sfx(360, 0.15, "triangle", 0.12), move: () => sfx(460, 0.11, "sine", 0.1), capture: () => { sfx(180, 0.18, "sawtooth", 0.14); setTimeout(() => sfx(110, 0.24, "square", 0.1), 70); }, death: () => { sfx(220, 0.24, "sawtooth", 0.12); setTimeout(() => sfx(98, 0.3, "triangle", 0.12), 90); }, error: () => sfx(140, 0.15, "square", 0.08) };
+      const voice = (freq, at, dur, type, vol, { cutoff = 2000, attack = 0.02, out = bus, wet = 0, detune = 0, to = 0 } = {}) => {
+        const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, at); o.detune.value = detune; if (to) o.frequency.exponentialRampToValueAtTime(to, at + dur);
+        f.type = "lowpass"; f.frequency.value = cutoff;
+        g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(vol, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+        o.connect(f); f.connect(g); g.connect(out); if (wet && echo) { const w = ctx.createGain(); w.gain.value = wet; g.connect(w); w.connect(echo); }
+        o.start(at); o.stop(at + dur + 0.05);
+      };
+      const schedule = (i, at) => {
+        const bar = Math.floor(i / 8), beat = i % 8, [root, notes] = CHORDS[bar % 4], section = Math.floor(bar / 8) % 3;
+        if (beat === 0) notes.forEach(n => { voice(n, at, BEAT * 8.5, "sawtooth", 0.011, { cutoff: 750, attack: 0.6, detune: -7 }); voice(n, at, BEAT * 8.5, "sawtooth", 0.011, { cutoff: 750, attack: 0.6, detune: 7 }); });
+        if ([0, 3, 4, 6].includes(beat)) voice(root, at, BEAT * 1.6, "triangle", 0.085, { cutoff: 420 });
+        if (beat === 0 || beat === 4) voice(120, at, 0.22, "sine", 0.14, { to: 40, attack: 0.005 });           // cassa
+        if (section > 0 && (beat === 2 || beat === 6)) voice(6000, at, 0.04, "square", 0.006, { cutoff: 9000, attack: 0.002 }); // charleston
+        voice(notes[[0, 1, 2, 1][i % 4]] * 2, at, BEAT * 0.9, "triangle", 0.018, { cutoff: 1800, wet: 0.5 });   // arpeggio
+        const n = LEAD[i % LEAD.length]; if (section > 0 && n) voice(n, at, BEAT * 3, section === 2 ? "square" : "sine", section === 2 ? 0.018 : 0.045, { cutoff: 2400, attack: 0.04, wet: 0.6 });
+      };
+      const start = () => {
+        if (timer || !ensure()) return;
+        bus = ctx.createGain(); bus.gain.value = 0.9; bus.connect(ctx.destination);
+        echo = ctx.createDelay(1); echo.delayTime.value = BEAT * 3; const fb = ctx.createGain(); fb.gain.value = 0.35; echo.connect(fb); fb.connect(echo); echo.connect(bus);
+        step = 0; nextTime = ctx.currentTime + 0.1;
+        timer = setInterval(() => { if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05; while (nextTime < ctx.currentTime + 1.2) { schedule(step, nextTime); step++; nextTime += BEAT; } }, 200);
+      };
+      const stop = () => { if (!timer) return; clearInterval(timer); timer = null; const old = bus; old.gain.setTargetAtTime(0, ctx.currentTime, 0.08); setTimeout(() => old.disconnect(), 500); bus = echo = null; };
+      const sfx = (freq, dur, type = "triangle", vol = 0.12) => { const c = ensure(); if (c) voice(freq, c.currentTime, dur, type, vol, { out: c.destination, attack: 0.005, cutoff: 6000 }); };
+      return { unlock: () => { ensure(); start(); }, toggle: () => { enabled = !enabled; if (enabled) start(); else stop(); return enabled; }, stop, place: () => sfx(360, 0.15, "triangle", 0.12), move: () => sfx(460, 0.11, "sine", 0.1), capture: () => { sfx(180, 0.18, "sawtooth", 0.14); setTimeout(() => sfx(110, 0.24, "square", 0.1), 70); }, death: () => { sfx(220, 0.24, "sawtooth", 0.12); setTimeout(() => sfx(98, 0.3, "triangle", 0.12), 90); }, error: () => sfx(140, 0.15, "square", 0.08) };
     })();
 
     const VC_COLORS = ["#000000","#ffffff","#ffeb3b","#ef4444","#3b82f6","#22c55e","#a855f7","#f97316","#ec4899","#64748b","#78350f","#06b6d4"];
@@ -1735,6 +1776,8 @@
       else if (vc.createCooldown[vc.mySide] > 0) { openBtn.textContent = "Evocazione in ricarica"; openBtn.disabled = true; cdPill.style.display = "inline-block"; cdPill.textContent = `Prossimo pezzo tra: ${vc.createCooldown[vc.mySide]} ${vc.createCooldown[vc.mySide] === 1 ? "turno" : "turni"}`; }
       else { openBtn.textContent = isKing ? "Crea il tuo Re" : "Crea nuovo pezzo"; openBtn.disabled = vc.turn !== vc.mySide || vc.gameOver; cdPill.style.display = "none"; }
       if (vc.gameOver && vc.winner === vc.mySide && !vcRewarded) { vcRewarded = true; completeMissionAndRefresh("win_little_vision"); if (vc.mode === "online") awardPcReward(100_000, "Vittoria Void Chess Online"); else awardPcReward(VC_LEVELS[vc.level]?.reward || 0, `Hacker battuto (${VC_LEVELS[vc.level]?.label})`); }
+      document.getElementById("vcRematchBtn").style.display = vc.gameOver ? "inline-block" : "none";
+      if (vc.gameOver && vc.mode === "hacker" && !vc.counted) { vc.counted = true; recordVcResult(vc.level, vc.winner === vc.mySide); }
       passIfStuck();
     }
     const VC_HELP = {
@@ -1783,7 +1826,7 @@
     async function syncVcOnline() { if (!vc || vc.mode !== "online" || !vc.roomId) return; try { await setDoc(doc(db, "visionMatches", vc.roomId), { voidStateJson: JSON.stringify(vc), updatedAt: Date.now() }, { merge: true }); } catch (_) {} }
     function listenVcRoom(roomId, opponentId) {
       if (vcMatchUnsub) vcMatchUnsub(); if (vcChatUnsub) vcChatUnsub();
-      vcMatchUnsub = onSnapshot(doc(db, "visionMatches", roomId), snap => { if (!snap.exists() || !vc || vc.mode !== "online") return; const d = snap.data(); if (!d.voidStateJson) return; const rem = JSON.parse(d.voidStateJson); vc.board = rem.board; vc.turn = rem.turn; vc.hasKing = rem.hasKing; vc.createCooldown = rem.createCooldown; vc.gameOver = rem.gameOver; vc.winner = rem.winner; vc.last = rem.last; vc.extra = rem.extra; vc.forbid = rem.forbid; renderVc(); });
+      vcMatchUnsub = onSnapshot(doc(db, "visionMatches", roomId), snap => { if (!snap.exists() || !vc || vc.mode !== "online") return; const d = snap.data(); if (!d.voidStateJson) return; const rem = JSON.parse(d.voidStateJson); vc.board = rem.board; vc.turn = rem.turn; vc.hasKing = rem.hasKing; vc.createCooldown = rem.createCooldown; vc.gameOver = rem.gameOver; vc.winner = rem.winner; if (!rem.gameOver) vcRewarded = false; vc.last = rem.last; vc.extra = rem.extra; vc.forbid = rem.forbid; renderVc(); });
       vcSharedChatId = opponentId ? getChatId(myDocId, opponentId) : roomId;
       const bar = document.getElementById("vcStickerBar");
       bar.innerHTML = CHAT_STICKERS.map(st => `<button type="button" class="sticker-chip" data-vcst="${st.id}">${st.svg}<span>${st.label}</span></button>`).join("");
@@ -1802,10 +1845,15 @@
     document.getElementById("vcSavePresetBtn").onclick = async () => { if (vcBalanceError(vcSelectedAb)) { SeriousMusic.error(); vcBanner(vcBalanceError(vcSelectedAb)); return; } const raw = (document.getElementById("vcPieceName").value || "Creatura").trim(); await savePiecePreset({ name: raw, abilities: [...vcSelectedAb], drawing: bigCanvas.toDataURL("image/png") }); vcBanner(`Salvato "${raw}" nei tuoi pezzi salvati.`); };
     document.getElementById("vcConfirmForgeBtn").onclick = async () => { SeriousMusic.unlock(); if (vcBalanceError(vcSelectedAb)) { SeriousMusic.error(); vcBanner(vcBalanceError(vcSelectedAb)); alert(vcBalanceError(vcSelectedAb)); return; } const isKing = !vc.hasKing[vc.mySide], raw = (document.getElementById("vcPieceName").value || "Creatura").trim(), name = isKing ? `Re ${raw.replace(/^Re\s+/i, "")}` : raw, bal = calcVcBal(vcSelectedAb), chainCd = isKing ? 6 : Math.max(1, 6 + Math.max(0, -bal)), drawing = bigCanvas.toDataURL("image/png"); vcPendingPiece = { name, isKing, abilities: [...vcSelectedAb], drawing, turnsAlive: 0 }; vc.createCooldown[vc.mySide] = chainCd; if (!isKing) await savePiecePreset({ name: raw, abilities: [...vcSelectedAb], drawing }); vcSelectedAb.clear(); document.getElementById("vcPieceName").value = ""; bigCtx.clearRect(0, 0, bigCanvas.width, bigCanvas.height); syncMiniFromBig(); document.getElementById("vcForgeModal").classList.remove("open"); vcBanner(`Creato "${name}" (catena: ${chainCd} turni). Posizionalo nelle 2 righe verdi.`); renderVc(); };
     document.getElementById("vcMusicBtn").onclick = e => { const on = SeriousMusic.toggle(); e.target.textContent = `Musica: ${on ? "ON" : "OFF"}`; };
-    document.getElementById("vcResetBtn").onclick = () => { SeriousMusic.unlock(); initVcState(vc?.mode || "hacker", vc?.roomId || null, vc?.mySide || "w", vc?.opponentId || null, vc?.level || "easy"); syncVcOnline(); };
+    document.getElementById("vcRematchBtn").onclick = () => { if (!vc?.gameOver) return; SeriousMusic.unlock(); initVcState(vc.mode, vc.roomId, vc.mySide, vc.opponentId, vc.level); syncVcOnline(); };
     document.getElementById("vcExitBtn").onclick = () => { if (vcMatchUnsub) { vcMatchUnsub(); vcMatchUnsub = null; } if (vcChatUnsub) { vcChatUnsub(); vcChatUnsub = null; } SeriousMusic.stop(); document.getElementById("vcStage").classList.remove("open"); vc = null; };
     document.getElementById("vcChatSendBtn").onclick = async () => { const inp = document.getElementById("vcChatInput"); if (!inp.value.trim() || !vcSharedChatId) return; await addDoc(collection(db, "chats", vcSharedChatId, "messages"), { from: myDocId, senderName: window.myUserName || "Player", text: inp.value.trim(), createdAt: Date.now() }); inp.value = ""; };
     document.getElementById("vcCloseModalBtn").onclick = () => document.getElementById("vcModeModal").classList.remove("open");
+    function showVcStats(stats = {}) { document.getElementById("vcStatsLine").textContent = "Vittorie / sconfitte · " + ["easy", "medium", "hard"].map(k => `${{ easy: "Facile", medium: "Media", hard: "Difficile" }[k]} ${stats[k]?.w || 0}/${stats[k]?.l || 0}`).join(" · "); }
+    async function recordVcResult(level, won) {
+      if (!myDocId) return;
+      try { const me = (await refreshUsers()).find(u => u.id === myDocId) || {}, key = won ? "w" : "l"; await updateDoc(doc(db, "users", myDocId), { [`vcStats.${level}.${key}`]: (me.vcStats?.[level]?.[key] || 0) + 1 }); } catch (_) {}
+    }
     const VC_LEVELS = { easy: { label: "Facile", reward: 0 }, medium: { label: "Media", reward: 50_000 }, hard: { label: "Difficile", reward: 150_000 } };
     document.querySelectorAll("#vcModeModal [data-level]").forEach(btn => { btn.onclick = () => { const level = btn.dataset.level; SeriousMusic.unlock(); document.getElementById("vcModeModal").classList.remove("open"); document.getElementById("vcModeBadge").textContent = `· vs Hacker (${VC_LEVELS[level].label})`; document.getElementById("vcChatSection").style.display = "none"; document.getElementById("vcStage").classList.add("open"); setupVcEditor(); initVcState("hacker", null, "w", null, level); }; });
     document.getElementById("vcOnlineBtn").onclick = async () => { document.getElementById("vcModeModal").classList.remove("open"); const sel = document.getElementById("vcFriendSelect"); sel.innerHTML = ""; const snap = await getDocs(collection(db, "users")); snap.docs.filter(d => d.id !== myDocId).forEach(d => { const o = document.createElement("option"); o.value = d.id; o.textContent = d.data().username || d.id; sel.appendChild(o); }); document.getElementById("vcInviteModal").classList.add("open"); };
@@ -1818,7 +1866,7 @@
 
     async function renderTab(tabName) {
       const myToken = ++renderToken; currentActiveTab = tabName;
-      if (chatUnsub) { chatUnsub(); chatUnsub = null; } if (typingUnsub) { typingUnsub = null; } if (eventsUnsub) { eventsUnsub = null; }
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; } if (typingUnsub) { typingUnsub(); typingUnsub = null; } if (eventsUnsub) { eventsUnsub(); eventsUnsub = null; }
       document.getElementById("appHeaderTitle").textContent = tabName;
       const appContent = document.getElementById("appContent"); appContent.classList.toggle("chat-mode", tabName === "Chat");
       const users = await refreshUsers(); if (myToken !== renderToken) return;
@@ -1831,7 +1879,7 @@
       if (tabName === "Home") {
         await completeMissionAndRefresh("visit_home");
         appContent.innerHTML = `<div class="home-wrap"><div class="home-grid">${homeTiles.map(t => `<div class="tile-card ${t.locked ? "locked" : ""}">${t.img ? `<img class="tile-bg" src="${t.img}" onerror="this.style.display='none'">` : ""}${t.locked ? `<div class="tile-lock-overlay"><svg width="72" height="72" viewBox="0 0 12 12" style="image-rendering:pixelated;filter:drop-shadow(3px 3px 0 #000)"><rect x="4" y="1" width="4" height="1" fill="#fff"/><rect x="3" y="2" width="1" height="3" fill="#fff"/><rect x="8" y="2" width="1" height="3" fill="#fff"/><rect x="2" y="5" width="8" height="6" fill="#fff"/><rect x="5" y="7" width="2" height="2" fill="#000"/></svg></div>` : ""}<div class="tile-title">${t.title}${t.locked ? `<div style="font-size:10px;opacity:0.85;">IN ARRIVO</div>` : ""}</div></div>`).join("")}</div></div>`;
-        appContent.querySelectorAll(".tile-card:not(.locked)").forEach(card => { if (card.textContent.includes("Void Chess")) { card.style.cursor = "pointer"; card.onclick = () => document.getElementById("vcModeModal").classList.add("open"); } });
+        appContent.querySelectorAll(".tile-card:not(.locked)").forEach(card => { if (card.textContent.includes("Void Chess")) { card.style.cursor = "pointer"; card.onclick = () => { showVcStats(cachedUsers.find(u => u.id === myDocId)?.vcStats); document.getElementById("vcModeModal").classList.add("open"); refreshUsers().then(l => showVcStats(l.find(u => u.id === myDocId)?.vcStats)); }; } });
       } else if (tabName === "Store") {
         const hasRustyKey = !!c.rustyKey, hasPickaxe = !!c.pickaxe;
         appContent.innerHTML = `<div class="store-panel"><div class="store-carousel-wrap"><button class="store-arrow" id="storePrev">‹</button><div class="store-track" id="storeTrack">${storeItems.map((it, i) => { const owned = ONE_TIME_KEYS.includes(it.key) && !!c[it.key]; return `<div class="store-card"><div class="store-art-free">${it.art}</div><div class="store-name">${it.name}</div><div class="store-desc">${it.desc}</div><div class="store-cost">${it.cost.toLocaleString("it-IT")} PC</div><button data-buy="${i}">${owned ? "Già posseduto" : "Compra"}</button></div>`; }).join("")}</div><button class="store-arrow" id="storeNext">›</button></div><div class="store-bottom-bar">${hasRustyKey ? `<button class="icon-trigger" id="goGraveBtn" title="Cimitero">${artIcons.grave}</button>` : `<div></div>`}${hasPickaxe ? `<button class="icon-trigger" id="goMountainBtn" title="Grande Montagna Cristallina">${artIcons.mountain}</button>` : `<div></div>`}</div></div>`;
@@ -1870,15 +1918,17 @@
         appContent.querySelectorAll(".mask-option").forEach(el => { el.onclick = async () => { await updateDoc(doc(db, "users", myDocId), { activeMask: el.dataset.mask }); await completeMissionAndRefresh("change_mask"); renderTab("Info"); }; });
       } else if (tabName === "Chat") {
         const others = users.filter(u => u.id !== myDocId), groups = await refreshGroups(), incomingReqs = await refreshFriendRequests(), friendsMap = freshMe.friends || {};
-        appContent.innerHTML = `<div class="chat-layout"><div class="chat-users"><div class="chat-section-label">Richieste ricevute (${incomingReqs.length})</div>${incomingReqs.map(r => { const s = users.find(u => u.id === r.from); return `<div class="req-card"><div>${escapeHtml(s?.username || r.from)} vuole essere tuo amico</div><div class="row"><button class="acc-req" data-req="${r.id}" data-from="${r.from}" style="padding:5px 8px;font-size:11px;">Accetta</button><button class="rej-req" data-req="${r.id}" style="padding:5px 8px;font-size:11px;">Rifiuta</button></div></div>`; }).join("") || `<div class="chat-sub">Nessuna richiesta</div>`}<div class="chat-section-label">Gruppi</div>${groups.map(g => `<button class="chat-user-btn ${selectedChat?.type === "group" && selectedChat.id === g.id ? "selected" : ""}" data-group="${g.id}">${groupAvatar(g)}<span>${escapeHtml(g.name)}</span></button>`).join("") || `<div class="chat-sub">Nessun gruppo</div>`}<div class="group-creator"><input type="text" id="newGroupName" placeholder="Nome gruppo..." style="padding:7px 9px;font-size:12px;" /><div class="group-checks">${others.map(u => `<label><input type="checkbox" class="grp-member" value="${u.id}"> ${escapeHtml(u.username || "Player")}</label>`).join("")}</div><button id="createGroupBtn" style="padding:7px 10px;font-size:12px;">Crea gruppo</button></div><div class="chat-section-label">Player</div>${others.map(u => { const isF = !!friendsMap[u.id]; return `<div style="display:flex;gap:4px;align-items:center;"><button class="chat-user-btn ${selectedChat?.type === "dm" && selectedChat.id === u.id ? "selected" : ""}" data-peer="${u.id}"><span class="peer-mask" data-uid="${u.id}">${getMaskHtml(u.activeMask, 48, u)}</span><div><div>${escapeHtml(u.username || "Player")} ${isF ? "⭐" : ""}</div><div class="chat-sub">${formatLastSeen(u, false)}</div></div></button>${!isF ? `<button class="add-friend-btn" data-to="${u.id}" style="padding:8px;font-size:11px;">+ Amico</button>` : ""}</div>`; }).join("")}</div><div class="chat-main" id="chatMain"><div style="margin:auto;font-weight:900;">Scegli un player o un gruppo</div></div></div>`;
+        appContent.innerHTML = `<div class="chat-layout"><div class="chat-users"><div class="chat-section-label">Richieste ricevute (${incomingReqs.length})</div>${incomingReqs.map(r => { const s = users.find(u => u.id === r.from); return `<div class="req-card"><div>${escapeHtml(s?.username || r.from)} vuole essere tuo amico</div><div class="row"><button class="acc-req" data-req="${r.id}" data-from="${r.from}" style="padding:5px 8px;font-size:11px;">Accetta</button><button class="rej-req" data-req="${r.id}" style="padding:5px 8px;font-size:11px;">Rifiuta</button></div></div>`; }).join("") || `<div class="chat-sub">Nessuna richiesta</div>`}<div class="chat-section-label">Gruppi</div>${groups.map(g => `<button class="chat-user-btn ${selectedChat?.type === "group" && selectedChat.id === g.id ? "selected" : ""}" data-group="${g.id}">${groupAvatar(g)}<span>${escapeHtml(g.name)}</span><span class="unread-badge" data-unread="group_${g.id}"></span></button>`).join("") || `<div class="chat-sub">Nessun gruppo</div>`}<div class="group-creator"><input type="text" id="newGroupName" placeholder="Nome gruppo..." style="padding:7px 9px;font-size:12px;" /><div class="group-checks">${others.map(u => `<label><input type="checkbox" class="grp-member" value="${u.id}"> ${escapeHtml(u.username || "Player")}</label>`).join("")}</div><button id="createGroupBtn" style="padding:7px 10px;font-size:12px;">Crea gruppo</button></div><div class="chat-section-label">Player</div>${others.map(u => { const isF = !!friendsMap[u.id]; return `<div style="display:flex;gap:4px;align-items:center;"><button class="chat-user-btn ${selectedChat?.type === "dm" && selectedChat.id === u.id ? "selected" : ""}" data-peer="${u.id}"><span class="peer-mask" data-uid="${u.id}">${getMaskHtml(u.activeMask, 48, u)}</span><div><div>${escapeHtml(u.username || "Player")} ${isF ? "⭐" : ""}</div><div class="chat-sub">${formatLastSeen(u, false)}</div></div><span class="unread-badge" data-unread="${getChatId(myDocId, u.id)}"></span></button>${!isF ? `<button class="add-friend-btn" data-to="${u.id}" style="padding:8px;font-size:11px;">+ Amico</button>` : ""}</div>`; }).join("")}</div><div class="chat-main" id="chatMain"><div style="margin:auto;font-weight:900;">Scegli un player o un gruppo</div></div></div>`;
         appContent.querySelectorAll(".acc-req").forEach(btn => { btn.onclick = async () => { const reqId = btn.dataset.req, fromId = btn.dataset.from; await updateDoc(doc(db, "friendRequests", reqId), { status: "accepted" }); await setDoc(doc(db, "users", myDocId), { friends: { ...(freshMe.friends || {}), [fromId]: true } }, { merge: true }); const sender = users.find(u => u.id === fromId); await setDoc(doc(db, "users", fromId), { friends: { ...(sender?.friends || {}), [myDocId]: true } }, { merge: true }); renderTab("Chat"); }; });
         appContent.querySelectorAll(".rej-req").forEach(btn => { btn.onclick = async () => { await updateDoc(doc(db, "friendRequests", btn.dataset.req), { status: "rejected" }); renderTab("Chat"); }; });
         appContent.querySelectorAll(".add-friend-btn").forEach(btn => { btn.onclick = async () => { await addDoc(collection(db, "friendRequests"), { from: myDocId, to: btn.dataset.to, status: "pending", createdAt: Date.now() }); alert("Richiesta d'amicizia inviata!"); }; });
-        document.getElementById("createGroupBtn").onclick = async () => { const gName = document.getElementById("newGroupName").value.trim(), checked = [...appContent.querySelectorAll(".grp-member:checked")].map(i => i.value); if (!gName || !checked.length) return alert("Inserisci un nome e almeno 1 membro."); const ref = await addDoc(collection(db, "chatGroups"), { name: gName, members: [myDocId, ...checked], createdAt: Date.now() }); selectedChat = { type: "group", id: ref.id, group: { id: ref.id, name: gName, members: [myDocId, ...checked] } }; renderTab("Chat"); };
+        document.getElementById("createGroupBtn").onclick = async () => { const gName = document.getElementById("newGroupName").value.trim(), checked = [...appContent.querySelectorAll(".grp-member:checked")].map(i => i.value); if (!gName || !checked.length) return alert("Inserisci un nome e almeno 1 membro."); const ref = await addDoc(collection(db, "chatGroups"), { createdBy: myDocId, name: gName, members: [myDocId, ...checked], createdAt: Date.now() }); selectedChat = { type: "group", id: ref.id, group: { id: ref.id, name: gName, members: [myDocId, ...checked] } }; renderTab("Chat"); };
         appContent.querySelectorAll(".peer-mask").forEach(el => { el.onclick = e => { e.stopPropagation(); const u = others.find(x => x.id === el.dataset.uid); if (u) openIdModal(u, true); }; });
         appContent.querySelectorAll("[data-peer]").forEach(btn => { btn.onclick = () => { const u = others.find(x => x.id === btn.dataset.peer); selectedChat = { type: "dm", id: u.id, peer: u }; renderTab("Chat"); }; });
         appContent.querySelectorAll("[data-group]").forEach(btn => { btn.onclick = () => { const g = groups.find(x => x.id === btn.dataset.group); selectedChat = { type: "group", id: g.id, group: g }; renderTab("Chat"); }; });
+        if (selectedChat?.type === "group" && !groups.some(g => g.id === selectedChat.id)) selectedChat = null;
         if (selectedChat) openActiveChat(users, groups);
+        await syncUnread();
       } else if (tabName === "Missioni") {
         await completeMissionAndRefresh("visit_lb");
         const missions = getTodayMissions(), prog = getMissionProgress(), claimed = getClaimedMissions(), list = [...users].sort((a, b) => (b.currencies?.pc ?? b.currencies?.PC ?? 0) - (a.currencies?.pc ?? a.currencies?.PC ?? 0));
@@ -1900,13 +1950,68 @@
       });
     }
 
+    // Messaggi non letti (memorizzati su questo dispositivo)
+    const unreadWatch = {}, unreadCount = {};
+    const readMap = () => { try { return JSON.parse(safeStorage.get("c14_read_" + myDocId) || "{}"); } catch (_) { return {}; } };
+    function setRead(chatId, ts) { const m = readMap(); if (ts > (m[chatId] || 0)) { m[chatId] = ts; safeStorage.set("c14_read_" + myDocId, JSON.stringify(m)); return true; } return false; }
+    const isChatOpen = chatId => currentActiveTab === "Chat" && document.visibilityState === "visible" && selectedChat && (selectedChat.type === "group" ? `group_${selectedChat.id}` : getChatId(myDocId, selectedChat.id)) === chatId;
+    function paintUnread() {
+      document.querySelectorAll("[data-unread]").forEach(el => { el.textContent = unreadCount[el.dataset.unread] || ""; });
+      document.getElementById("navUnread").textContent = Object.values(unreadCount).reduce((a, b) => a + b, 0) || "";
+    }
+    function watchChat(chatId) {
+      if (!(chatId in readMap())) setRead(chatId, Date.now());
+      const since = readMap()[chatId];
+      unreadWatch[chatId]?.();
+      unreadWatch[chatId] = onSnapshot(query(collection(db, "chats", chatId, "messages"), where("createdAt", ">", since)), snap => {
+        unreadCount[chatId] = isChatOpen(chatId) ? 0 : snap.docs.filter(d => d.data().from !== myDocId && d.data().createdAt > (readMap()[chatId] || 0)).length;
+        paintUnread();
+      });
+    }
+    async function syncUnread() {
+      if (!myDocId) return;
+      try {
+        const users = cachedUsers.length ? cachedUsers : await refreshUsers(), groups = await refreshGroups();
+        const ids = [...users.filter(u => u.id !== myDocId).map(u => getChatId(myDocId, u.id)), ...groups.map(g => `group_${g.id}`)];
+        Object.keys(unreadWatch).filter(id => !ids.includes(id)).forEach(id => { unreadWatch[id](); delete unreadWatch[id]; delete unreadCount[id]; });
+        ids.filter(id => !unreadWatch[id]).forEach(watchChat);
+        paintUnread();
+      } catch (_) {}
+    }
+    setInterval(syncUnread, 60000);
+    function markRead(chatId, ts) { const changed = setRead(chatId, ts); unreadCount[chatId] = 0; paintUnread(); if (changed && unreadWatch[chatId]) watchChat(chatId); }
+
+    // Membri del gruppo
+    const groupOwner = g => g.members.includes(g.createdBy) ? g.createdBy : g.members[0];
+    const isOnline = u => u && !u.hideLastSeen && u.lastSeen && Date.now() - u.lastSeen < 60000;
+    async function changeMembers(groupId, change) {
+      const fresh = (await refreshGroups()).find(g => g.id === groupId); if (!fresh) return null;
+      const members = change(fresh.members);
+      await updateDoc(doc(db, "chatGroups", groupId), { members, createdBy: groupOwner(fresh) });
+      return { ...fresh, members, createdBy: groupOwner(fresh) };
+    }
+    function renderMemberPanel(group, users) {
+      const panel = document.getElementById("memberPanel"), owner = groupOwner(group), nameOf = id => users.find(u => u.id === id)?.username || "Player";
+      const outside = users.filter(u => !group.members.includes(u.id));
+      panel.innerHTML = `<b>Membri (${group.members.length})</b>` + group.members.map(id => `<div class="member-row"><span>${isOnline(users.find(u => u.id === id)) || id === myDocId ? "🟢" : "⚪"} ${escapeHtml(nameOf(id))}${id === owner ? " 👑" : ""}${id === myDocId ? " (tu)" : ""}</span>${owner === myDocId && id !== myDocId ? `<button type="button" data-kick="${escapeHtml(id)}">Rimuovi</button>` : ""}</div>`).join("")
+        + (outside.length ? `<b>Aggiungi persone</b><div class="group-checks">${outside.map(u => `<label><input type="checkbox" class="add-member" value="${escapeHtml(u.id)}"> ${escapeHtml(u.username || "Player")}</label>`).join("")}</div><button type="button" id="addMembersBtn">Aggiungi al gruppo</button>` : "")
+        + `<button type="button" id="leaveGroupBtn" style="background:#7f1d1d;color:#fff;">Esci dal gruppo</button>`;
+      const apply = async (change) => { try { const g = await changeMembers(group.id, change); if (!g) return; selectedChat = { type: "group", id: g.id, group: g }; await renderTab("Chat"); document.getElementById("memberPanel")?.classList.add("open"); } catch (_) { alert("Operazione non riuscita."); } };
+      panel.querySelectorAll("[data-kick]").forEach(btn => { btn.onclick = () => { if (confirm(`Rimuovere ${nameOf(btn.dataset.kick)} dal gruppo?`)) apply(m => m.filter(x => x !== btn.dataset.kick)); }; });
+      const add = document.getElementById("addMembersBtn");
+      if (add) add.onclick = () => { const ids = [...panel.querySelectorAll(".add-member:checked")].map(i => i.value); if (!ids.length) return alert("Scegli almeno una persona."); apply(m => [...new Set([...m, ...ids])]); };
+      document.getElementById("leaveGroupBtn").onclick = async () => { if (!confirm("Uscire dal gruppo?")) return; try { await changeMembers(group.id, m => m.filter(x => x !== myDocId)); selectedChat = null; await syncUnread(); renderTab("Chat"); } catch (_) { alert("Operazione non riuscita."); } };
+    }
+
     function openActiveChat(users, groups) {
-      if (chatUnsub) { chatUnsub(); chatUnsub = null; } if (typingUnsub) { typingUnsub = null; } if (eventsUnsub) { eventsUnsub = null; }
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; } if (typingUnsub) { typingUnsub(); typingUnsub = null; } if (eventsUnsub) { eventsUnsub(); eventsUnsub = null; }
       const main = document.getElementById("chatMain"), isGroup = selectedChat.type === "group", peer = isGroup ? null : (users.find(u => u.id === selectedChat.id) || selectedChat.peer), group = isGroup ? (groups.find(g => g.id === selectedChat.id) || selectedChat.group) : null, chatId = isGroup ? `group_${group.id}` : getChatId(myDocId, peer.id), title = isGroup ? `👥 ${group.name}` : (peer.username || "Player");
       let mediaRecorder = null, chunks = [], firstSnap = true;
-      main.innerHTML = `<div class="chat-header"><div class="chat-header-left" id="peerCardBtn">${isGroup ? groupAvatar(group) : getMaskHtml(peer.activeMask, 60, peer)}<div><div>${escapeHtml(title)}</div><div class="chat-sub">${isGroup ? `${group.members.length} membri${group.description ? " · " + linkifyText(group.description) : ""}` : formatLastSeen(peer, false)}</div></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;">${isGroup ? `<button id="editGroupBtn" style="padding:7px 10px;font-size:12px;">✏️ Modifica</button>` : ""}<button id="toggleEventsBtn" style="padding:7px 10px;font-size:12px;">📅 Eventi</button><button id="callBtn" style="padding:7px 10px;font-size:12px;">📞 Chiama</button><button id="videoCallBtn" style="padding:7px 10px;font-size:12px;">📹 Video</button></div></div>${isGroup ? `<div class="group-editor" id="groupEditor"><input type="text" id="editGroupName" maxlength="40" placeholder="Nome del gruppo" value="${escapeHtml(group.name)}"><textarea id="editGroupDesc" maxlength="200" rows="2" placeholder="Descrizione">${escapeHtml(group.description || "")}</textarea><label style="font-size:12px;font-weight:800;">Immagine: <input type="file" id="editGroupPhoto" accept="image/*"></label><button id="saveGroupBtn">Salva modifiche</button></div>` : ""}<div class="event-drawer" id="eventDrawer"><div class="row"><input type="text" id="eventTitle" placeholder="Titolo evento..." style="padding:7px;font-size:12px;" /><input type="datetime-local" id="eventDate" style="padding:7px;font-size:12px;" /><button id="addEventBtn" style="padding:7px 10px;font-size:12px;">Crea</button></div><div id="eventsList"></div></div><div class="chat-messages" id="chatMsgs"></div><div class="typing-bar" id="typingBar"></div><div class="clip-menu" id="clipMenu"><button type="button" id="clipImportBtn">🖼️ Importa immagine</button><div class="sticker-bar">${CHAT_STICKERS.map(st => `<button type="button" class="sticker-chip" data-st="${st.id}">${st.svg}<span>${st.label}</span></button>`).join("")}</div><div class="emoji-bar">${CHAT_EMOJIS.map(em => `<button class="emoji-chip" data-em="${em}">${em}</button>`).join("")}</div></div><div class="chat-input-row"><input type="text" id="msgInput" placeholder="Messaggio o link (https://...)"><input type="file" id="imgInput" accept="image/*" style="display:none;"><button id="imgBtn" title="Sticker, emoji e immagini">📎</button><button id="voiceBtn">🎤</button><button id="sendBtn">Invia</button></div>`;
+      main.innerHTML = `<div class="chat-header"><div class="chat-header-left" id="peerCardBtn">${isGroup ? groupAvatar(group) : getMaskHtml(peer.activeMask, 60, peer)}<div><div>${escapeHtml(title)}</div><div class="chat-sub">${isGroup ? `${group.members.length} membri${group.description ? " · " + linkifyText(group.description) : ""}` : formatLastSeen(peer, false)}</div></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;">${isGroup ? `<button id="membersBtn" style="padding:7px 10px;font-size:12px;">👥 Membri</button><button id="editGroupBtn" style="padding:7px 10px;font-size:12px;">✏️ Modifica</button>` : ""}<button id="toggleEventsBtn" style="padding:7px 10px;font-size:12px;">📅 Eventi</button><button id="callBtn" style="padding:7px 10px;font-size:12px;">📞 Chiama</button><button id="videoCallBtn" style="padding:7px 10px;font-size:12px;">📹 Video</button></div></div>${isGroup ? `<div class="group-editor" id="groupEditor"><input type="text" id="editGroupName" maxlength="40" placeholder="Nome del gruppo" value="${escapeHtml(group.name)}"><textarea id="editGroupDesc" maxlength="200" rows="2" placeholder="Descrizione">${escapeHtml(group.description || "")}</textarea><label style="font-size:12px;font-weight:800;">Immagine: <input type="file" id="editGroupPhoto" accept="image/*"></label><button id="saveGroupBtn">Salva modifiche</button></div>` : ""}${isGroup ? `<div class="group-editor" id="memberPanel"></div>` : ""}<div class="event-drawer" id="eventDrawer"><div class="row"><input type="text" id="eventTitle" placeholder="Titolo evento..." style="padding:7px;font-size:12px;" /><input type="datetime-local" id="eventDate" style="padding:7px;font-size:12px;" /><button id="addEventBtn" style="padding:7px 10px;font-size:12px;">Crea</button></div><div id="eventsList"></div></div><div class="chat-messages" id="chatMsgs"></div><div class="typing-bar" id="typingBar"></div><div class="clip-menu" id="clipMenu"><button type="button" id="clipImportBtn">🖼️ Importa immagine</button><div class="sticker-bar">${CHAT_STICKERS.map(st => `<button type="button" class="sticker-chip" data-st="${st.id}">${st.svg}<span>${st.label}</span></button>`).join("")}</div><div class="emoji-bar">${CHAT_EMOJIS.map(em => `<button class="emoji-chip" data-em="${em}">${em}</button>`).join("")}</div></div><div class="reply-bar" id="replyBar"><span id="replyText"></span><button type="button" id="replyCancel" style="padding:2px 8px;">✕</button></div><div class="chat-input-row"><input type="text" id="msgInput" placeholder="Messaggio o link (https://...)"><input type="file" id="imgInput" accept="image/*" style="display:none;"><button id="imgBtn" title="Sticker, emoji e immagini">📎</button><button id="voiceBtn">🎤</button><button id="sendBtn">Invia</button></div>`;
       document.getElementById("peerCardBtn").onclick = async () => { if (!isGroup && peer) { const fl = await refreshUsers(); openIdModal(fl.find(x => x.id === peer.id) || peer, true); } };
       if (isGroup) {
+        renderMemberPanel(group, users);
+        document.getElementById("membersBtn").onclick = () => document.getElementById("memberPanel").classList.toggle("open");
         document.getElementById("editGroupBtn").onclick = () => document.getElementById("groupEditor").classList.toggle("open");
         document.getElementById("saveGroupBtn").onclick = async () => {
           const name = document.getElementById("editGroupName").value.trim(), description = document.getElementById("editGroupDesc").value.trim(), file = document.getElementById("editGroupPhoto").files?.[0];
@@ -1924,23 +2029,33 @@
       document.getElementById("addEventBtn").onclick = async () => { const et = document.getElementById("eventTitle").value.trim(), ed = document.getElementById("eventDate").value; if (!et || !ed) return alert("Inserisci titolo e data."); await addDoc(collection(db, "chats", chatId, "events"), { title: et, date: ed, by: myDocId, createdAt: Date.now() }); document.getElementById("eventTitle").value = ""; };
       eventsUnsub = onSnapshot(query(collection(db, "chats", chatId, "events"), orderBy("createdAt", "desc")), snap => { const el = document.getElementById("eventsList"); if (!el) return; el.innerHTML = snap.docs.map(d => `<div class="event-card">📅 ${linkifyText(d.data().title)} — ${escapeHtml(d.data().date.replace("T", " "))}</div>`).join("") || `<div class="chat-sub">Nessun evento</div>`; });
       const inp = document.getElementById("msgInput");
+      let replyTo = null; const msgById = {};
+      const setReply = r => { replyTo = r; document.getElementById("replyBar").classList.toggle("open", !!r); document.getElementById("replyText").textContent = r ? `↩ ${r.name}: ${r.text}` : ""; };
+      document.getElementById("replyCancel").onclick = () => setReply(null);
+      const sendMessage = async data => { const extra = replyTo ? { replyTo } : {}; setReply(null); await addDoc(collection(db, "chats", chatId, "messages"), { from: myDocId, ...data, ...extra, createdAt: Date.now() }); };
+      document.getElementById("chatMsgs").onclick = async e => {
+        const rb = e.target.closest("[data-reply]"), db_ = e.target.closest("[data-del]");
+        if (rb) { const m = msgById[rb.dataset.reply]; if (!m) return; setReply({ name: cachedUsers.find(u => u.id === m.from)?.username || "Player", text: (m.text || (m.stickerId ? "Sticker" : m.imageData ? "Immagine" : "Nota vocale")).slice(0, 80) }); inp.focus(); }
+        if (db_ && confirm("Cancellare questo messaggio per tutti?")) { try { await deleteDoc(doc(db, "chats", chatId, "messages", db_.dataset.del)); } catch (_) { alert("Impossibile cancellare."); } }
+      };
       main.querySelectorAll(".emoji-chip").forEach(ch => { ch.onclick = () => { inp.value += ch.dataset.em; inp.focus(); }; });
-      main.querySelectorAll("[data-st]").forEach(btn => { btn.onclick = async () => { document.getElementById("clipMenu").classList.remove("open"); await addDoc(collection(db, "chats", chatId, "messages"), { from: myDocId, stickerId: btn.dataset.st, createdAt: Date.now() }); await completeMissionAndRefresh("send_msg"); }; });
+      main.querySelectorAll("[data-st]").forEach(btn => { btn.onclick = async () => { document.getElementById("clipMenu").classList.remove("open"); await sendMessage({ stickerId: btn.dataset.st }); await completeMissionAndRefresh("send_msg"); }; });
       const imgInput = document.getElementById("imgInput"), clipMenu = document.getElementById("clipMenu");
       document.getElementById("imgBtn").onclick = () => clipMenu.classList.toggle("open");
       document.getElementById("clipImportBtn").onclick = () => { clipMenu.classList.remove("open"); imgInput.click(); };
-      imgInput.onchange = () => { const f = imgInput.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = async () => { const cv = document.createElement("canvas"), sc = Math.min(1, 640 / img.width); cv.width = img.width * sc; cv.height = img.height * sc; cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); await addDoc(collection(db, "chats", chatId, "messages"), { from: myDocId, imageData: cv.toDataURL("image/jpeg", 0.72), createdAt: Date.now() }); await completeMissionAndRefresh("send_msg"); }; img.src = r.result; }; r.readAsDataURL(f); imgInput.value = ""; };
+      imgInput.onchange = () => { const f = imgInput.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = async () => { const cv = document.createElement("canvas"), sc = Math.min(1, 640 / img.width); cv.width = img.width * sc; cv.height = img.height * sc; cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); await sendMessage({ imageData: cv.toDataURL("image/jpeg", 0.72) }); await completeMissionAndRefresh("send_msg"); }; img.src = r.result; }; r.readAsDataURL(f); imgInput.value = ""; };
       chatUnsub = onSnapshot(query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc")), snap => {
         const box = document.getElementById("chatMsgs"); if (!box) return;
         if (!firstSnap) snap.docChanges().forEach(ch => { if (ch.type === "added" && ch.doc.data().from !== myDocId) sendBrowserNotification(`Messaggio da ${title}`, ch.doc.data().stickerId ? "Sticker" : (ch.doc.data().text || (ch.doc.data().imageData ? "Immagine" : "Nota vocale"))); });
         firstSnap = false;
-        box.innerHTML = snap.docs.map(d => { const m = d.data(), body = m.stickerId ? renderStickerHtml(m.stickerId) : m.imageData ? `<img src="${escapeHtml(m.imageData)}" alt="img">` : m.audioData ? `<audio controls src="${escapeHtml(m.audioData)}" style="max-width:210px;"></audio>` : linkifyText(m.text || ""); const author = isGroup && m.from !== myDocId ? `<div class="msg-author">${escapeHtml(cachedUsers.find(u => u.id === m.from)?.username || "Player")}</div>` : ""; return `<div class="msg-bubble ${m.from === myDocId ? "me" : ""}">${author}${body}</div>`; }).join("");
+        if (document.visibilityState === "visible") markRead(chatId, Math.max(0, ...snap.docs.map(d => d.data().createdAt || 0)));
+        box.innerHTML = snap.docs.map(d => { const m = d.data(), body = m.stickerId ? renderStickerHtml(m.stickerId) : m.imageData ? `<img src="${escapeHtml(m.imageData)}" alt="img">` : m.audioData ? `<audio controls src="${escapeHtml(m.audioData)}" style="max-width:210px;"></audio>` : linkifyText(m.text || ""); const author = isGroup && m.from !== myDocId ? `<div class="msg-author">${escapeHtml(cachedUsers.find(u => u.id === m.from)?.username || "Player")}</div>` : ""; msgById[d.id] = m; const quote = m.replyTo ? `<div class="msg-quote"><b>${escapeHtml(m.replyTo.name)}</b><br>${escapeHtml(m.replyTo.text)}</div>` : ""; return `<div class="msg-bubble ${m.from === myDocId ? "me" : ""}">${author}${quote}${body}<div class="msg-tools"><button type="button" data-reply="${d.id}" title="Rispondi">↩</button>${m.from === myDocId ? `<button type="button" data-del="${d.id}" title="Cancella">🗑</button>` : ""}</div></div>`; }).join("");
         box.scrollTop = box.scrollHeight;
       });
       typingUnsub = onSnapshot(doc(db, "chats", chatId, "typing", "state"), snap => { const bar = document.getElementById("typingBar"); if (!bar) return; const data = snap.exists() ? snap.data() : {}, now = Date.now(), myT = data[myDocId] && (now - data[myDocId] < 4000), peerT = !isGroup && data[peer.id] && (now - data[peer.id] < 4000); bar.textContent = (peerT && myT) ? `Tu e ${title} state scrivendo...` : peerT ? `${title} sta scrivendo...` : myT ? "Tu stai scrivendo..." : ""; });
       inp.addEventListener("input", async () => { try { await setDoc(doc(db, "chats", chatId, "typing", "state"), { [myDocId]: Date.now() }, { merge: true }); } catch (_) {} clearTimeout(typingTimeout); typingTimeout = setTimeout(async () => { try { await setDoc(doc(db, "chats", chatId, "typing", "state"), { [myDocId]: 0 }, { merge: true }); } catch (_) {} }, 2500); });
-      document.getElementById("sendBtn").onclick = async () => { if (!inp.value.trim()) return; await addDoc(collection(db, "chats", chatId, "messages"), { from: myDocId, text: inp.value.trim(), createdAt: Date.now() }); await completeMissionAndRefresh("send_msg"); await completeMissionAndRefresh("make_friend"); inp.value = ""; };
-      document.getElementById("voiceBtn").onclick = async () => { const btn = document.getElementById("voiceBtn"); if (!mediaRecorder) { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); mediaRecorder = new MediaRecorder(stream); chunks = []; mediaRecorder.ondataavailable = e => chunks.push(e.data); mediaRecorder.onstop = () => { const r = new FileReader(); r.onloadend = () => addDoc(collection(db, "chats", chatId, "messages"), { from: myDocId, audioData: r.result, createdAt: Date.now() }); r.readAsDataURL(new Blob(chunks, { type: "audio/webm" })); }; mediaRecorder.start(); btn.textContent = "⏹"; } else { mediaRecorder.stop(); mediaRecorder = null; btn.textContent = "🎤"; } };
+      document.getElementById("sendBtn").onclick = async () => { if (!inp.value.trim()) return; const text = inp.value.trim(); inp.value = ""; await sendMessage({ text }); await completeMissionAndRefresh("send_msg"); await completeMissionAndRefresh("make_friend"); };
+      document.getElementById("voiceBtn").onclick = async () => { const btn = document.getElementById("voiceBtn"); if (!mediaRecorder) { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); mediaRecorder = new MediaRecorder(stream); chunks = []; mediaRecorder.ondataavailable = e => chunks.push(e.data); mediaRecorder.onstop = () => { const r = new FileReader(); r.onloadend = () => sendMessage({ audioData: r.result }); r.readAsDataURL(new Blob(chunks, { type: "audio/webm" })); }; mediaRecorder.start(); btn.textContent = "⏹"; } else { mediaRecorder.stop(); mediaRecorder = null; btn.textContent = "🎤"; } };
     }
 
     async function enterApp(docSnap, isAuto) {
@@ -1948,7 +2063,7 @@
       if (Array.isArray(data.vcSavedPieces) && data.vcSavedPieces.length) safeStorage.set("c14_vc_saved_pieces", JSON.stringify(data.vcSavedPieces));
       document.getElementById("adminNavBtn").style.display = myRole === "admin" ? "flex" : "none";
       document.getElementById("loginScreen").style.display = "none"; document.getElementById("autoLoginScreen").style.display = "none";
-      touchLastSeen(); listenIncomingCalls(); listenVcInvites(myDocId); if (safeStorage.get("c14_notif_enabled") === "1") subscribeClosedAppPush();
+      touchLastSeen(); syncUnread(); listenIncomingCalls(); listenVcInvites(myDocId); if (safeStorage.get("c14_notif_enabled") === "1") subscribeClosedAppPush();
       await runTransition(`Buongiorno ${data.username || "Player"}`); document.getElementById("appScreen").style.display = "flex"; renderTab(isAuto ? "Home" : "Info");
     }
 
