@@ -732,7 +732,7 @@
     const far = (ab & UNLIM) ? 7 : 1;
     if (ab & DIAG) for (const [dr, dc] of DG) for (let k = 1; k <= far; k++) if (!push(r + dr * k, c + dc * k)) break;
     if (ab & HORIZ) for (const dc of [-1, 1]) for (let k = 1; k <= far; k++) if (!push(r, c + dc * k)) break;
-    if (ab & UNLIM) for (let k = 2; k <= 7; k++) if (!push(r + dir * k, c)) break;
+    if ((ab & UNLIM) && r + dir >= 0 && r + dir < 8 && !b[(r + dir) * 8 + c]) for (let k = 2; k <= 7; k++) if (!push(r + dir * k, c)) break;
     if (imp) { const f = out.filter(j => b[j] && (b[j].ab & IMPO)); if (f.length) return f; }
     return out;
   }
@@ -757,7 +757,11 @@
     if (s.winner) return;
     if (s.cd.w > 0) s.cd.w--; if (s.cd.b > 0) s.cd.b--;
     for (let i = 0; i < 64; i++) { const p = s.b[i]; if (p && p.o === side && !p.k && (p.ab & PROMO)) s.b[i] = { ...p, t: p.t + 1 }; }
-    if (s.extra === side) { s.extra = null; s.forbid = movedId; s.turn = side; } else { s.forbid = null; s.turn = other(side); }
+    if (s.extra === side) {
+      s.extra = null; s.forbid = movedId; s.turn = side;
+      const rows = side === "w" ? [6, 7] : [0, 1], canSummon = s.cd[side] <= 0 && rows.some(r => [0,1,2,3,4,5,6,7].some(c => !s.b[r * 8 + c]));
+      if (!canSummon && !pieceMoves(s, side).length) s.forbid = null;
+    } else { s.forbid = null; s.turn = other(side); }
   }
   // coin: esito del Gioco d'azzardo (true = vince chi attacca)
   function apply(state, m, coin) {
@@ -769,7 +773,7 @@
         const convert = (w, l) => { l.o = w.o; l.t = 0; s.b[m.f] = a; s.b[m.to] = t; };
         if ((a.ab | t.ab) & GAMBLE) {
           const w = coin ? a : t, l = coin ? t : a;
-          if (converts(w, l)) convert(w, l); else { s.b[m.to] = w; death(s, l, w, m.to); }
+          if (converts(w, l)) convert(w, l); else { s.b[m.to] = w; death(s, l, w, m.to); if (coin && (a.ab & SACR)) { s.b[m.to] = null; death(s, a, null, m.to); } }
         }
         else if (t.ab & SACR) s.b[m.f] = a;
         else if (converts(a, t)) { convert(a, t); if (a.ab & SACR) { s.b[m.f] = null; death(s, a, null, m.f); } }
@@ -1588,14 +1592,15 @@
       grid.querySelectorAll("[data-use]").forEach(btn => { btn.onclick = () => { const tpl = list[Number(btn.dataset.use)]; if (!tpl) return; const abs = isKing ? (tpl.abilities || []).filter(id => VC_ABILITIES.find(a => a.id === id)?.kingOk) : (tpl.abilities || []); if (abs.includes("sacrifice") && abs.includes("importance")) abs.splice(abs.indexOf("importance"), 1); const bal = calcVcBal(new Set(abs)), chainCd = isKing ? 6 : Math.max(1, 6 + Math.max(0, -bal)); vcPendingPiece = { name: isKing ? `Re ${tpl.name.replace(/^Re\s+/i, "")}` : tpl.name, isKing, abilities: abs, drawing: tpl.drawing || null, turnsAlive: 0 }; vc.createCooldown[vc.mySide] = chainCd; document.getElementById("vcForgeModal").classList.remove("open"); vcBanner(`Evocato salvato "${vcPendingPiece.name}" (catena: ${chainCd} turni). Posizionalo nelle 2 righe verdi.`); renderVc(); }; });
     }
 
-    let vc = null, vcSelectedAb = new Set(), vcSelectedBoardSq = null, vcPendingPiece = null, vcExtraTurnFor = null, vcForbiddenPieceId = null, vcPromoTarget = null;
+    let vc = null, vcSelectedAb = new Set(), vcSelectedBoardSq = null, vcPendingPiece = null, vcPromoTarget = null;
     let vcMatchUnsub = null, vcChatUnsub = null, vcInviteUnsub = null, vcPendingInvite = null, vcRewarded = false, vcSharedChatId = null;
     const vcClash = (set, id) => (id === "sacrifice" && set.has("importance")) || (id === "importance" && set.has("sacrifice"));
+    const vcBalanceError = set => (set.has("parity") || set.has("betrayal") || set.has("converter")) && calcVcBal(set) > 0 ? "Non hai abbastanza abilità \"-\" per bilanciare quelle \"+\"." : "";
     const vUid = () => "p_" + Math.random().toString(36).slice(2, 9);
     const calcVcBal = set => [...set].reduce((s, id) => s + (VC_ABILITIES.find(a => a.id === id)?.delta || 0), 0);
     const vcBanner = txt => { const el = document.getElementById("vcBanner"); if (el) el.textContent = txt; };
 
-    function initVcState(mode, roomId = null, mySide = "w", opponentId = null, level = "easy") { vc = { level, mode, roomId, opponentId, mySide, turn: "w", board: Array.from({ length: 8 }, () => Array(8).fill(null)), hasKing: { w: false, b: false }, createCooldown: { w: 0, b: 0 }, rosterHistory: [], gameOver: false, winner: null }; vcSelectedAb.clear(); vcSelectedBoardSq = null; vcPendingPiece = null; vcExtraTurnFor = null; vcForbiddenPieceId = null; vcPromoTarget = null; vcRewarded = false; vcBanner("vedi questa scacchiera è vuota. toccherà a te riempirla. Crea il tuo Re."); renderVc(); }
+    function initVcState(mode, roomId = null, mySide = "w", opponentId = null, level = "easy") { vc = { level, mode, roomId, opponentId, mySide, turn: "w", board: Array.from({ length: 8 }, () => Array(8).fill(null)), hasKing: { w: false, b: false }, createCooldown: { w: 0, b: 0 }, rosterHistory: [], gameOver: false, winner: null }; vcSelectedAb.clear(); vcSelectedBoardSq = null; vcPendingPiece = null; vcPromoTarget = null; vcRewarded = false; vcBanner("vedi questa scacchiera è vuota. toccherà a te riempirla. Crea il tuo Re."); renderVc(); }
     function renderVcAbilities() {
       const isKing = !vc.hasKing[vc.mySide], bal = calcVcBal(vcSelectedAb), chainCd = isKing ? 6 : Math.max(1, 6 + Math.max(0, -bal));
       document.getElementById("vcForgeTitle").textContent = isKing ? "Forgia il tuo Re" : "Forgia una nuova creatura";
@@ -1606,7 +1611,7 @@
       box.querySelectorAll("[data-ab]").forEach(btn => { btn.onclick = () => { const id = btn.dataset.ab, def = VC_ABILITIES.find(x => x.id === id); if (isKing && !def.kingOk) { SeriousMusic.error(); vcBanner("Non si può mettere sul Re! Questa abilità è vietata sul Re."); return; } if (vcSelectedAb.has(id)) vcSelectedAb.delete(id); else { if (vcClash(vcSelectedAb, id)) { SeriousMusic.error(); vcBanner("Importanza e Sacrificio non possono stare sullo stesso pezzo."); return; } if (id === "parity" && calcVcBal(vcSelectedAb) > -2) { SeriousMusic.error(); vcBanner("Parità richiede almeno -2 di bilancio abilità."); return; } if (id === "betrayal" && calcVcBal(vcSelectedAb) > -3) { SeriousMusic.error(); vcBanner("Tradimento richiede almeno -3 di bilancio abilità."); return; } if (id === "converter" && calcVcBal(vcSelectedAb) > -4) { SeriousMusic.error(); vcBanner("Convertore richiede almeno -4 di bilancio abilità."); return; } vcSelectedAb.add(id); } renderVcAbilities(); }; });
       renderSavedPieces();
     }
-    function openPromoModal(r, c) { const piece = vc.board[r][c]; if (!piece || piece.isKing) return; vcPromoTarget = [r, c]; const owned = new Set(piece.abilities || []), avail = VC_ABILITIES.filter(a => (a.kingOk || !owned.has(a.id)) && !vcClash(owned, a.id)); document.getElementById("vcPromoTitle").textContent = `Promozione di "${piece.name}"! Scegli un'abilità gratis`; const box = document.getElementById("vcPromoAbilitiesBox"); box.innerHTML = avail.map(a => `<button type="button" class="vc-ab-btn" data-pab="${a.id}">${a.label.replace(/\s*\([^)]*\)/, "")}</button>`).join(""); box.querySelectorAll("[data-pab]").forEach(btn => { btn.onclick = () => { if (!vcPromoTarget) return; const [pr, pc] = vcPromoTarget, p = vc.board[pr][pc]; if (p) { p.abilities = Array.from(new Set([...(p.abilities || []), btn.dataset.pab])); p.turnsAlive = 0; const def = VC_ABILITIES.find(x => x.id === btn.dataset.pab); vcBanner(`${p.name} ha ottenuto "${def?.label || btn.dataset.pab}" gratis!`); } vcPromoTarget = null; document.getElementById("vcPromoModal").classList.remove("open"); renderVc(); syncVcOnline(); }; }); document.getElementById("vcPromoModal").classList.add("open"); }
+    function openPromoModal(r, c) { const piece = vc.board[r][c]; if (!piece || piece.isKing) return; vcPromoTarget = [r, c]; const owned = new Set(piece.abilities || []), avail = VC_ABILITIES.filter(a => (a.kingOk || !owned.has(a.id)) && !vcClash(owned, a.id) && a.id !== "parity"); document.getElementById("vcPromoTitle").textContent = `Promozione di "${piece.name}"! Scegli un'abilità gratis`; const box = document.getElementById("vcPromoAbilitiesBox"); box.innerHTML = avail.map(a => `<button type="button" class="vc-ab-btn" data-pab="${a.id}">${a.label.replace(/\s*\([^)]*\)/, "")}</button>`).join(""); box.querySelectorAll("[data-pab]").forEach(btn => { btn.onclick = () => { if (!vcPromoTarget) return; const [pr, pc] = vcPromoTarget, p = vc.board[pr][pc]; if (p) { p.abilities = Array.from(new Set([...(p.abilities || []), btn.dataset.pab])); p.turnsAlive = 0; const def = VC_ABILITIES.find(x => x.id === btn.dataset.pab); vcBanner(`${p.name} ha ottenuto "${def?.label || btn.dataset.pab}" gratis!`); } vcPromoTarget = null; document.getElementById("vcPromoModal").classList.remove("open"); renderVc(); syncVcOnline(); }; }); document.getElementById("vcPromoModal").classList.add("open"); }
     function getVcLegalMoves(board, r, c, side) {
       const p = board[r][c]; if (!p || p.owner !== side) return []; const ab = new Set(p.abilities || []), moves = [], dir = side === "w" ? -1 : 1;
       const push = (nr, nc) => { if (nr < 0 || nr >= 8 || nc < 0 || nc >= 8) return false; const t = board[nr][nc]; if (!t) { moves.push([nr, nc]); return true; } if (t.owner !== side) moves.push([nr, nc]); return false; };
@@ -1614,16 +1619,21 @@
       if (ab.has("knight")) for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) push(r + dr, c + dc);
       if (ab.has("diag")) for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) for (let s = 1; s <= (ab.has("unlim") ? 7 : 1); s++) if (!push(r + dr * s, c + dc * s)) break;
       if (ab.has("horiz")) for (const [dr, dc] of [[0,-1],[0,1]]) for (let s = 1; s <= (ab.has("unlim") ? 7 : 1); s++) if (!push(r + dr * s, c + dc * s)) break;
-      if (ab.has("unlim")) for (let s = 2; s <= 7; s++) if (!push(r + dir * s, c)) break;
+      if (ab.has("unlim") && board[r + dir]?.[c] === null) for (let s = 2; s <= 7; s++) if (!push(r + dir * s, c)) break;
       const opp = side === "w" ? "b" : "w";
       if (board.flat().some(x => x && x.owner === opp && (x.abilities || []).includes("importance"))) { const imp = moves.filter(([nr, nc]) => board[nr][nc] && (board[nr][nc].abilities || []).includes("importance")); if (imp.length) return imp; }
       return moves;
     }
     function animateVcFly(piece, fromRect, toRect, cb) { const fly = document.createElement("div"); fly.className = "vc-fly-piece"; fly.style.left = fromRect.left + "px"; fly.style.top = fromRect.top + "px"; fly.innerHTML = piece.drawing ? `<img src="${escapeHtml(piece.drawing)}" alt="">` : `<span style="font-size:44px;">${piece.isKing ? "♚" : "♟"}</span>`; document.body.appendChild(fly); requestAnimationFrame(() => { fly.style.transform = `translate(${toRect.left - fromRect.left}px, ${toRect.top - fromRect.top}px)`; }); setTimeout(() => { fly.remove(); cb?.(); }, 250); }
-    function handleVcDeath(piece, killer, killerPos, deadPos) { const ab = new Set(piece.abilities || []); SeriousMusic.death(); if (piece.isKing) { vc.gameOver = true; vc.winner = piece.owner === "w" ? "b" : "w"; vcBanner(piece.owner === vc.mySide ? "Il tuo Re è caduto. Ho vinto io." : "Hai abbattuto il Re nemico. Bella partita."); return; } if (ab.has("reproductive") && !killer?.isKing) { vc.board[deadPos[0]][deadPos[1]] = { ...piece, turnsAlive: 0 }; return; } if (ab.has("revenge") && killerPos) { const k = vc.board[killerPos[0]][killerPos[1]]; if (k && !k.isKing) vc.board[killerPos[0]][killerPos[1]] = null; } if (ab.has("voodoo")) { vcExtraTurnFor = piece.owner; vcBanner(`Voodoo! ${piece.name} costringe l'avversario a subire un'altra mossa.`); } }
-    function advanceVcTurn(side, movedId = null) { if (vc.gameOver) return; if (vc.createCooldown.w > 0) vc.createCooldown.w--; if (vc.createCooldown.b > 0) vc.createCooldown.b--; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = vc.board[r][c]; if (p && p.owner === side && !p.isKing && (p.abilities || []).includes("promotion")) p.turnsAlive = (p.turnsAlive || 0) + 1; } if (vcExtraTurnFor === side) { vcExtraTurnFor = null; vcForbiddenPieceId = movedId; vc.turn = side; } else { vcForbiddenPieceId = null; vc.turn = side === "w" ? "b" : "w"; } if (vc.mode === "hacker" && vc.turn === vc.mySide && vc.createCooldown[vc.mySide] > 0) vcBanner(`Prossimo pezzo tra ${vc.createCooldown[vc.mySide]} ${vc.createCooldown[vc.mySide] === 1 ? "turno" : "turni"}.`); }
+    function handleVcDeath(piece, killer, killerPos, deadPos) { const ab = new Set(piece.abilities || []); SeriousMusic.death(); if (piece.isKing) { vc.gameOver = true; vc.winner = piece.owner === "w" ? "b" : "w"; vcBanner(piece.owner === vc.mySide ? "Il tuo Re è caduto. Ho vinto io." : "Hai abbattuto il Re nemico. Bella partita."); return; } if (ab.has("reproductive") && !killer?.isKing) { vc.board[deadPos[0]][deadPos[1]] = { ...piece, turnsAlive: 0 }; return; } if (ab.has("revenge") && killerPos) { const k = vc.board[killerPos[0]][killerPos[1]]; if (k && !k.isKing) vc.board[killerPos[0]][killerPos[1]] = null; } if (ab.has("voodoo")) { vc.extra = piece.owner; vcBanner(`Voodoo! Chi aveva ${piece.name} ora fa due mosse di fila.`); } }
+    function advanceVcTurn(side, movedId = null) { if (vc.gameOver) return; if (vc.createCooldown.w > 0) vc.createCooldown.w--; if (vc.createCooldown.b > 0) vc.createCooldown.b--; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = vc.board[r][c]; if (p && p.owner === side && !p.isKing && (p.abilities || []).includes("promotion")) p.turnsAlive = (p.turnsAlive || 0) + 1; } if (vc.extra === side) { vc.extra = null; vc.forbid = movedId; vc.turn = side; freeForbidIfStuck(side); } else { vc.forbid = null; vc.turn = side === "w" ? "b" : "w"; } if (vc.mode === "hacker" && vc.turn === vc.mySide && vc.createCooldown[vc.mySide] > 0) vcBanner(`Prossimo pezzo tra ${vc.createCooldown[vc.mySide]} ${vc.createCooldown[vc.mySide] === 1 ? "turno" : "turni"}.`); }
+    function freeForbidIfStuck(side) {
+      const state = window.VCEngine.fromGame(vc.board, { turn: side, createCooldown: vc.createCooldown, hasKing: vc.hasKing, forbid: vc.forbid });
+      const rows = side === "w" ? [6, 7] : [0, 1], canSummon = vc.createCooldown[side] <= 0 && rows.some(r => vc.board[r].some(p => !p));
+      if (!canSummon && !window.VCEngine.pieceMoves(state, side).length) vc.forbid = null;
+    }
     function executeVcMove(fr, fc, tr, tc, side) {
-      const attacker = vc.board[fr][fc]; if (!attacker || attacker.owner !== side) return; if (vcForbiddenPieceId && attacker.id === vcForbiddenPieceId) return;
+      const attacker = vc.board[fr][fc]; if (!attacker || attacker.owner !== side) return; if (vc.forbid && attacker.id === vc.forbid) return;
       const target = vc.board[tr][tc], boardEl = document.getElementById("vcBoard"), fromSq = boardEl.children[fr * 8 + fc], toSq = boardEl.children[tr * 8 + tc];
       const finish = () => {
         vc.board[fr][fc] = null; vc.last = [fr * 8 + fc, tr * 8 + tc];
@@ -1635,7 +1645,7 @@
           if (aAb.has("gamble") || tAb.has("gamble")) {
             const attackerWins = Math.random() < 0.5, winner = attackerWins ? attacker : target, loser = attackerWins ? target : attacker;
             if (converts(winner, loser)) convert(winner, loser);
-            else { vc.board[tr][tc] = winner; handleVcDeath(loser, winner, [tr, tc], [tr, tc]); vcBanner(attackerWins ? `Gioco d'azzardo: 50/50 vinto! ${attacker.name} ha eliminato ${target.name}.` : `Gioco d'azzardo: 50/50 perso! ${attacker.name} è caduto contro ${target.name}.`); }
+            else { vc.board[tr][tc] = winner; handleVcDeath(loser, winner, [tr, tc], [tr, tc]); if (attackerWins && aAb.has("sacrifice")) { vc.board[tr][tc] = null; handleVcDeath(attacker, null, null, [tr, tc]); } vcBanner(attackerWins ? `Gioco d'azzardo: 50/50 vinto! ${attacker.name} ha eliminato ${target.name}.` : `Gioco d'azzardo: 50/50 perso! ${attacker.name} è caduto contro ${target.name}.`); }
           }
           else if (tAb.has("sacrifice")) { vc.board[fr][fc] = attacker; vcBanner(`${target.name} è un Sacrificio: non può essere ucciso!`); }
           else if (converts(attacker, target)) { convert(attacker, target); if (aAb.has("sacrifice")) { vc.board[fr][fc] = null; handleVcDeath(attacker, null, null, [fr, fc]); } }
@@ -1668,7 +1678,7 @@
     async function smartHackerTurn() {
       const game = vc; if (vcThinking === game) return; vcThinking = game;
       document.getElementById("vcStatusBadge").textContent = "L'Hacker sta pensando...";
-      const state = window.VCEngine.fromGame(game.board, { turn: "b", createCooldown: game.createCooldown, hasKing: game.hasKing, extra: vcExtraTurnFor, forbid: vcForbiddenPieceId });
+      const state = window.VCEngine.fromGame(game.board, { turn: "b", createCooldown: game.createCooldown, hasKing: game.hasKing, extra: game.extra, forbid: game.forbid });
       const m = await vcThink(state, game.level);
       vcThinking = null;
       if (vc !== game || game.gameOver || game.turn !== "b") return; // partita chiusa o resettata
@@ -1690,7 +1700,7 @@
     // Se non hai nessuna mossa possibile il turno passa, invece di bloccare la partita
     function passIfStuck() {
       const game = vc; if (!game || game.mode !== "hacker" || game.gameOver || game.turn !== game.mySide || vcPendingPiece || !game.hasKing[game.mySide]) return;
-      const state = window.VCEngine.fromGame(game.board, { turn: game.mySide, createCooldown: game.createCooldown, hasKing: game.hasKing, forbid: vcForbiddenPieceId });
+      const state = window.VCEngine.fromGame(game.board, { turn: game.mySide, createCooldown: game.createCooldown, hasKing: game.hasKing, forbid: game.forbid });
       const canSummon = game.createCooldown[game.mySide] <= 0 && (game.board[6].some(p => !p) || game.board[7].some(p => !p));
       if (canSummon || window.VCEngine.pieceMoves(state, game.mySide).length) return;
       setTimeout(() => { if (vc !== game || game.turn !== game.mySide) return; vcBanner("Non hai mosse: passi il turno."); advanceVcTurn(game.mySide); renderVc(); if (vc.turn === "b") setTimeout(hackerVcTurn, 440); }, 900);
@@ -1701,7 +1711,7 @@
       const enemyNonKings = vc.rosterHistory.filter(p => !p.isKing);
       if (!vc.hasKing.b) { const startCol = Math.floor(Math.random() * 4) + 2; vc.board[0][startCol] = { id: vUid(), owner: "b", isKing: true, name: "Re Hacker", abilities: ["diag", "horiz"], drawing: null, turnsAlive: 0 }; vc.hasKing.b = true; vc.createCooldown.b = 6; SeriousMusic.place(); vc.turn = "w"; vcBanner("Il mio Re è in campo. Non userò mai il tuo Re."); renderVc(); return; }
       let best = null, bestScore = -Infinity;
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = vc.board[r][c]; if (!p || p.owner !== "b") continue; for (const [tr, tc] of getVcLegalMoves(vc.board, r, c, "b")) { const t = vc.board[tr][tc]; let s = (tr - r) * 8 + (3.5 - Math.abs(3.5 - tc)) * 4; if (t) { if (t.isKing) s = 999999; else { const tAb = new Set(t.abilities || []); s += tAb.has("sacrifice") ? -140 : vcPiecePower(t) * 2.8; if (tAb.has("gamble") || (p.abilities || []).includes("gamble")) s -= 25; if (tAb.has("revenge") && !p.isKing) s -= vcPiecePower(p) * 1.4; if (tAb.has("betrayal")) s -= vcPiecePower(p) * 3.0; } } const sim = vc.board.map(row => row.slice()); sim[tr][tc] = p; sim[r][c] = null; if (isVcThreatened(sim, tr, tc, "w")) s -= p.isKing ? 9000 : vcPiecePower(p) * 1.35; if (isVcThreatened(vc.board, r, c, "w") && !p.isKing) s += vcPiecePower(p) * 0.7; if (s > bestScore) { bestScore = s; best = { fr: r, fc: c, tr, tc }; } } }
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = vc.board[r][c]; if (!p || p.owner !== "b" || p.id === vc.forbid) continue; for (const [tr, tc] of getVcLegalMoves(vc.board, r, c, "b")) { const t = vc.board[tr][tc]; let s = (tr - r) * 8 + (3.5 - Math.abs(3.5 - tc)) * 4; if (t) { if (t.isKing) s = 999999; else { const tAb = new Set(t.abilities || []); s += tAb.has("sacrifice") ? -140 : vcPiecePower(t) * 2.8; if (tAb.has("gamble") || (p.abilities || []).includes("gamble")) s -= 25; if (tAb.has("revenge") && !p.isKing) s -= vcPiecePower(p) * 1.4; if (tAb.has("betrayal")) s -= vcPiecePower(p) * 3.0; } } const sim = vc.board.map(row => row.slice()); sim[tr][tc] = p; sim[r][c] = null; if (isVcThreatened(sim, tr, tc, "w")) s -= p.isKing ? 9000 : vcPiecePower(p) * 1.35; if (isVcThreatened(vc.board, r, c, "w") && !p.isKing) s += vcPiecePower(p) * 0.7; if (s > bestScore) { bestScore = s; best = { fr: r, fc: c, tr, tc }; } } }
       if (vc.createCooldown.b <= 0 && (!best || bestScore < 95)) {
         const pool = enemyNonKings.length ? [...enemyNonKings].sort((a, b) => vcPiecePower(b) - vcPiecePower(a)) : [{ name: "Spettro L", abilities: ["knight", "diag"] }, { name: "Falce", abilities: ["horiz", "unlim"] }];
         const tpl = pool[0], empties = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 8; c++) if (!vc.board[r][c]) empties.push([r, c]);
@@ -1719,7 +1729,7 @@
         if (p) sq.innerHTML = (p.drawing ? `<img class="vc-piece-img" src="${escapeHtml(p.drawing)}" alt="">` : `<span>${p.isKing ? "♚" : "♟"}</span>`) + `<span class="vc-piece-tag ${p.owner === vc.mySide ? "" : "foe"}">${escapeHtml(p.name)}${promoReady ? " ★" : ""}</span>`;
         bindVcInfo(sq, r, c); boardEl.appendChild(sq);
       }
-      document.getElementById("vcStatusBadge").textContent = vc.gameOver ? (vc.winner === vc.mySide ? "VITTORIA" : "SCONFITTA") : `Turno: ${vc.turn === vc.mySide ? "TU" : "AVVERSARIO"}`;
+      document.getElementById("vcStatusBadge").textContent = vc.gameOver ? (vc.winner === vc.mySide ? "VITTORIA" : "SCONFITTA") : `Turno: ${vc.turn === vc.mySide ? "TU" : "AVVERSARIO"}${vc.forbid ? " · mossa 2 di 2" : vc.extra === vc.turn ? " · mossa 1 di 2" : ""}`;
       const openBtn = document.getElementById("vcOpenForgeBtn"), cdPill = document.getElementById("vcCooldownPill"), isKing = !vc.hasKing[vc.mySide];
       if (vcPendingPiece) { openBtn.textContent = `Posiziona "${vcPendingPiece.name}" nelle 2 righe verdi`; openBtn.disabled = true; cdPill.style.display = "none"; }
       else if (vc.createCooldown[vc.mySide] > 0) { openBtn.textContent = "Evocazione in ricarica"; openBtn.disabled = true; cdPill.style.display = "inline-block"; cdPill.textContent = `Prossimo pezzo tra: ${vc.createCooldown[vc.mySide]} ${vc.createCooldown[vc.mySide] === 1 ? "turno" : "turni"}`; }
@@ -1767,12 +1777,13 @@
       if (vcSelectedBoardSq) { const [fr, fc] = vcSelectedBoardSq; if (getVcLegalMoves(vc.board, fr, fc, vc.mySide).some(([mr, mc]) => mr === r && mc === c)) { vcSelectedBoardSq = null; executeVcMove(fr, fc, r, c, vc.mySide); return; } }
       const clicked = vc.board[r][c];
       if (clicked && clicked.owner === vc.mySide && !clicked.isKing && (clicked.abilities || []).includes("promotion") && (clicked.turnsAlive || 0) >= 5) { openPromoModal(r, c); return; }
-      vcSelectedBoardSq = (clicked && clicked.owner === vc.mySide) ? [r, c] : null; renderVc();
+      if (clicked && vc.forbid && clicked.id === vc.forbid) { SeriousMusic.error(); vcBanner("Questo pezzo ha appena mosso: per la seconda mossa usane un altro."); }
+      vcSelectedBoardSq = (clicked && clicked.owner === vc.mySide && clicked.id !== vc.forbid) ? [r, c] : null; renderVc();
     }
     async function syncVcOnline() { if (!vc || vc.mode !== "online" || !vc.roomId) return; try { await setDoc(doc(db, "visionMatches", vc.roomId), { voidStateJson: JSON.stringify(vc), updatedAt: Date.now() }, { merge: true }); } catch (_) {} }
     function listenVcRoom(roomId, opponentId) {
       if (vcMatchUnsub) vcMatchUnsub(); if (vcChatUnsub) vcChatUnsub();
-      vcMatchUnsub = onSnapshot(doc(db, "visionMatches", roomId), snap => { if (!snap.exists() || !vc || vc.mode !== "online") return; const d = snap.data(); if (!d.voidStateJson) return; const rem = JSON.parse(d.voidStateJson); vc.board = rem.board; vc.turn = rem.turn; vc.hasKing = rem.hasKing; vc.createCooldown = rem.createCooldown; vc.gameOver = rem.gameOver; vc.winner = rem.winner; vc.last = rem.last; renderVc(); });
+      vcMatchUnsub = onSnapshot(doc(db, "visionMatches", roomId), snap => { if (!snap.exists() || !vc || vc.mode !== "online") return; const d = snap.data(); if (!d.voidStateJson) return; const rem = JSON.parse(d.voidStateJson); vc.board = rem.board; vc.turn = rem.turn; vc.hasKing = rem.hasKing; vc.createCooldown = rem.createCooldown; vc.gameOver = rem.gameOver; vc.winner = rem.winner; vc.last = rem.last; vc.extra = rem.extra; vc.forbid = rem.forbid; renderVc(); });
       vcSharedChatId = opponentId ? getChatId(myDocId, opponentId) : roomId;
       const bar = document.getElementById("vcStickerBar");
       bar.innerHTML = CHAT_STICKERS.map(st => `<button type="button" class="sticker-chip" data-vcst="${st.id}">${st.svg}<span>${st.label}</span></button>`).join("");
@@ -1785,11 +1796,11 @@
     }
     function listenVcInvites(uidNow) { if (vcInviteUnsub) { vcInviteUnsub(); vcInviteUnsub = null; } if (!uidNow) return; vcInviteUnsub = onSnapshot(collection(db, "visionInvites"), snap => { snap.docChanges().forEach(ch => { if (ch.type !== "added") return; const inv = { id: ch.doc.id, ...ch.doc.data() }; if (inv.to === uidNow && inv.status === "pending") { vcPendingInvite = inv; document.getElementById("vcInviteText").textContent = `${inv.fromName || "Un amico"} ti invita a Void Chess!`; document.getElementById("vcInviteToast").classList.add("open"); } }); }); }
 
-    document.getElementById("vcClosePromoBtn").onclick = () => { vcPromoTarget = null; document.getElementById("vcPromoModal").classList.remove("open"); };
+    document.getElementById("vcClosePromoBtn").onclick = () => { vcSelectedBoardSq = vcPromoTarget; vcPromoTarget = null; document.getElementById("vcPromoModal").classList.remove("open"); renderVc(); };
     document.getElementById("vcOpenForgeBtn").onclick = () => { SeriousMusic.unlock(); if (!vc || vc.turn !== vc.mySide || vc.createCooldown[vc.mySide] > 0 || vcPendingPiece || vc.gameOver) return; renderVcAbilities(); document.getElementById("vcForgeModal").classList.add("open"); };
     document.getElementById("vcCancelForgeBtn").onclick = () => document.getElementById("vcForgeModal").classList.remove("open");
-    document.getElementById("vcSavePresetBtn").onclick = async () => { const raw = (document.getElementById("vcPieceName").value || "Creatura").trim(); await savePiecePreset({ name: raw, abilities: [...vcSelectedAb], drawing: bigCanvas.toDataURL("image/png") }); vcBanner(`Salvato "${raw}" nei tuoi pezzi salvati.`); };
-    document.getElementById("vcConfirmForgeBtn").onclick = async () => { SeriousMusic.unlock(); const isKing = !vc.hasKing[vc.mySide], raw = (document.getElementById("vcPieceName").value || "Creatura").trim(), name = isKing ? `Re ${raw.replace(/^Re\s+/i, "")}` : raw, bal = calcVcBal(vcSelectedAb), chainCd = isKing ? 6 : Math.max(1, 6 + Math.max(0, -bal)), drawing = bigCanvas.toDataURL("image/png"); vcPendingPiece = { name, isKing, abilities: [...vcSelectedAb], drawing, turnsAlive: 0 }; vc.createCooldown[vc.mySide] = chainCd; if (!isKing) await savePiecePreset({ name: raw, abilities: [...vcSelectedAb], drawing }); vcSelectedAb.clear(); document.getElementById("vcPieceName").value = ""; bigCtx.clearRect(0, 0, bigCanvas.width, bigCanvas.height); syncMiniFromBig(); document.getElementById("vcForgeModal").classList.remove("open"); vcBanner(`Creato "${name}" (catena: ${chainCd} turni). Posizionalo nelle 2 righe verdi.`); renderVc(); };
+    document.getElementById("vcSavePresetBtn").onclick = async () => { if (vcBalanceError(vcSelectedAb)) { SeriousMusic.error(); vcBanner(vcBalanceError(vcSelectedAb)); return; } const raw = (document.getElementById("vcPieceName").value || "Creatura").trim(); await savePiecePreset({ name: raw, abilities: [...vcSelectedAb], drawing: bigCanvas.toDataURL("image/png") }); vcBanner(`Salvato "${raw}" nei tuoi pezzi salvati.`); };
+    document.getElementById("vcConfirmForgeBtn").onclick = async () => { SeriousMusic.unlock(); if (vcBalanceError(vcSelectedAb)) { SeriousMusic.error(); vcBanner(vcBalanceError(vcSelectedAb)); alert(vcBalanceError(vcSelectedAb)); return; } const isKing = !vc.hasKing[vc.mySide], raw = (document.getElementById("vcPieceName").value || "Creatura").trim(), name = isKing ? `Re ${raw.replace(/^Re\s+/i, "")}` : raw, bal = calcVcBal(vcSelectedAb), chainCd = isKing ? 6 : Math.max(1, 6 + Math.max(0, -bal)), drawing = bigCanvas.toDataURL("image/png"); vcPendingPiece = { name, isKing, abilities: [...vcSelectedAb], drawing, turnsAlive: 0 }; vc.createCooldown[vc.mySide] = chainCd; if (!isKing) await savePiecePreset({ name: raw, abilities: [...vcSelectedAb], drawing }); vcSelectedAb.clear(); document.getElementById("vcPieceName").value = ""; bigCtx.clearRect(0, 0, bigCanvas.width, bigCanvas.height); syncMiniFromBig(); document.getElementById("vcForgeModal").classList.remove("open"); vcBanner(`Creato "${name}" (catena: ${chainCd} turni). Posizionalo nelle 2 righe verdi.`); renderVc(); };
     document.getElementById("vcMusicBtn").onclick = e => { const on = SeriousMusic.toggle(); e.target.textContent = `Musica: ${on ? "ON" : "OFF"}`; };
     document.getElementById("vcResetBtn").onclick = () => { SeriousMusic.unlock(); initVcState(vc?.mode || "hacker", vc?.roomId || null, vc?.mySide || "w", vc?.opponentId || null, vc?.level || "easy"); syncVcOnline(); };
     document.getElementById("vcExitBtn").onclick = () => { if (vcMatchUnsub) { vcMatchUnsub(); vcMatchUnsub = null; } if (vcChatUnsub) { vcChatUnsub(); vcChatUnsub = null; } SeriousMusic.stop(); document.getElementById("vcStage").classList.remove("open"); vc = null; };
