@@ -76,10 +76,24 @@
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     #loginOutput { margin-top: 14px; font-size: 14px; font-weight: bold; color: #b71c1c; text-align: center; }
 
-    /* WebRTC call & video */
+    /* WebRTC call, PiP mini-bar & menu ⋯ */
     .call-screen-overlay { display: none; position: fixed; inset: 0; z-index: 260; background: radial-gradient(circle at top, #1f2937 0%, #090d16 70%); color: #fff; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
     .call-screen-overlay.open { display: flex; }
-    .call-card { width: min(820px, 96vw); background: rgba(17,24,39,0.95); border: 3px solid #ffeb3b; border-radius: 28px; padding: 24px 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.65); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+    .call-screen-overlay.minimized {
+      inset: auto 16px 90px auto; width: min(330px, 92vw); height: auto;
+      background: transparent; padding: 0; overflow: visible; pointer-events: none;
+    }
+    .call-card { width: min(820px, 96vw); background: rgba(17,24,39,0.96); border: 3px solid #ffeb3b; border-radius: 28px; padding: 24px 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.65); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; pointer-events: auto; }
+    .call-screen-overlay.minimized .call-card {
+      width: 100%; border-radius: 18px; padding: 12px; gap: 8px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.75);
+    }
+    .call-screen-overlay.minimized .call-avatar { width: 42px; height: 42px; font-size: 18px; }
+    .call-screen-overlay.minimized .call-peer-name { font-size: 15px; }
+    .call-screen-overlay.minimized .call-video-grid,
+    .call-screen-overlay.minimized .call-more-drawer,
+    .call-screen-overlay.minimized .call-add-drawer { display: none !important; }
+    .call-screen-overlay.minimized .call-btn-circle { width: 40px; height: 40px; font-size: 15px; }
     .call-avatar { width: 96px; height: 96px; border-radius: 50%; background: #ffeb3b; color: #000; border: 4px solid #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .call-video-grid { display: none; width: 100%; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .call-video-grid.active { display: grid; }
@@ -90,23 +104,27 @@
     .call-tile-mute-btn.muted { background: #dc2626; color: #fff; border-color: #fff; }
     .call-peer-name { font-size: 22px; font-weight: 900; }
     .call-status-text { font-size: 14px; font-weight: 700; color: #fde047; }
-    .call-filter-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-    .call-filter-chip { padding: 5px 10px; font-size: 11px; border-radius: 999px; background: #1f2937; color: #fde047; border: 2px solid #fde047; }
+    .call-filter-row, .call-sound-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .call-filter-chip { padding: 6px 11px; font-size: 12px; border-radius: 999px; background: #1f2937; color: #fde047; border: 2px solid #fde047; }
     .call-filter-chip.active { background: #fde047; color: #000; }
     .call-actions { display: flex; gap: 10px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }
     .call-btn-circle { width: 54px; height: 54px; border-radius: 50%; border: 3px solid #000; font-size: 19px; display: flex; align-items: center; justify-content: center; padding: 0; }
     .call-btn-circle.active-toggle { background: #fde047; color: #000; }
     .call-btn-hangup { background: #dc2626; color: #fff; }
-    .call-add-drawer { display: none; width: 100%; background: rgba(0,0,0,0.55); border: 2px solid #ffeb3b; border-radius: 14px; padding: 10px; flex-direction: column; gap: 8px; }
-    .call-add-drawer.open { display: flex; }
+    .call-more-drawer, .call-add-drawer { display: none; width: 100%; background: rgba(0,0,0,0.65); border: 2px solid #ffeb3b; border-radius: 14px; padding: 12px; flex-direction: column; gap: 10px; }
+    .call-more-drawer.open, .call-add-drawer.open { display: flex; }
+    .call-more-section { display: flex; flex-direction: column; gap: 6px; }
+    .call-more-title { font-size: 11px; font-weight: 900; text-transform: uppercase; color: #fde047; text-align: left; }
     .call-add-list { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 
-    /* Stickers */
+    /* Stickers & Links */
     .sticker-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; flex-shrink: 0; }
     .sticker-chip { background: #fff; border: 2px solid #000; border-radius: 10px; padding: 3px 6px; font-size: 11px; font-weight: 900; color: #000; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .sticker-chip svg { width: 28px; height: 28px; }
     .msg-sticker-box { width: 118px; height: 118px; display: flex; align-items: center; justify-content: center; }
     .msg-sticker-box svg { width: 100%; height: 100%; filter: drop-shadow(3px 3px 0 #000); }
+    .chat-link { color: #1d4ed8; text-decoration: underline; word-break: break-all; font-weight: 900; }
+    body.night-mode .chat-link { color: #60a5fa; }
 
     /* Void Chess */
     .vc-modal { display: none; position: fixed; inset: 0; z-index: 320; background: rgba(0,0,0,0.82); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 16px; }
@@ -324,32 +342,62 @@
   </style>
 </head>
 <body>
-  <!-- WebRTC Call & Video -->
+  <!-- WebRTC Call, Mini-Bar (PiP) & Menu ⋯ -->
   <div class="call-screen-overlay" id="callScreenOverlay">
     <div class="call-card">
-      <div class="call-avatar" id="callAvatar">📞</div>
-      <div class="call-peer-name" id="callPeerName">Player</div>
-      <div class="call-status-text" id="callStatusText">Chiamando...</div>
+      <div style="display:flex;align-items:center;gap:10px;width:100%;justify-content:center;">
+        <div class="call-avatar" id="callAvatar">📞</div>
+        <div style="text-align:left;">
+          <div class="call-peer-name" id="callPeerName">Player</div>
+          <div class="call-status-text" id="callStatusText">Chiamando...</div>
+        </div>
+      </div>
+
       <div class="call-video-grid" id="callVideoGrid"></div>
-      <div class="call-filter-row" id="callFilterRow">
-        <button type="button" class="call-filter-chip active" data-filter="none">Normale</button>
-        <button type="button" class="call-filter-chip" data-filter="grayscale(1)">B/N</button>
-        <button type="button" class="call-filter-chip" data-filter="sepia(0.9)">Seppia</button>
-        <button type="button" class="call-filter-chip" data-filter="contrast(1.4) saturate(2.2) hue-rotate(45deg)">Neon</button>
-        <button type="button" class="call-filter-chip" data-filter="sepia(0.4) contrast(1.2) brightness(0.9)">Vintage</button>
-        <button type="button" class="call-filter-chip" data-filter="blur(4px)">Blur</button>
+
+      <div class="call-more-drawer" id="callMoreDrawer">
+        <div class="call-more-section">
+          <div class="call-more-title">Schermo</div>
+          <div class="call-sound-row">
+            <button type="button" class="call-filter-chip" id="drawerScreenBtn">🖥️ Condividi schermo</button>
+          </div>
+        </div>
+        <div class="call-more-section">
+          <div class="call-more-title">Suoni in chiamata</div>
+          <div class="call-sound-row" id="callSoundRow">
+            <button type="button" class="call-filter-chip" data-sfx="tromba">📯 Tromba</button>
+            <button type="button" class="call-filter-chip" data-sfx="piccione">🐦 Piccione</button>
+            <button type="button" class="call-filter-chip" data-sfx="allarme">🚨 Allarme</button>
+            <button type="button" class="call-filter-chip" data-sfx="ronzio">🦟 Ronzio</button>
+          </div>
+        </div>
+        <div class="call-more-section" id="callFilterSection" style="display:none;">
+          <div class="call-more-title">Filtri telecamera</div>
+          <div class="call-filter-row" id="callFilterRow">
+            <button type="button" class="call-filter-chip active" data-filter="none">Normale</button>
+            <button type="button" class="call-filter-chip" data-filter="grayscale(1)">B/N</button>
+            <button type="button" class="call-filter-chip" data-filter="sepia(0.9)">Seppia</button>
+            <button type="button" class="call-filter-chip" data-filter="contrast(1.4) saturate(2.2) hue-rotate(45deg)">Neon</button>
+            <button type="button" class="call-filter-chip" data-filter="sepia(0.4) contrast(1.2) brightness(0.9)">Vintage</button>
+            <button type="button" class="call-filter-chip" data-filter="blur(4px)">Blur</button>
+          </div>
+        </div>
+        <div class="call-more-section">
+          <div class="call-more-title">Aggiungi persone</div>
+          <div class="call-add-list" id="callAddList"></div>
+        </div>
+        <div class="call-more-section">
+          <div class="call-more-title">Muta microfoni</div>
+          <div class="call-add-list" id="callMuteList"></div>
+        </div>
       </div>
-      <div class="call-add-drawer" id="callAddDrawer">
-        <div style="font-size:12px;font-weight:900;color:#ffeb3b;">Invita un'altra persona nella chiamata</div>
-        <div class="call-add-list" id="callAddList"></div>
-      </div>
+
       <div class="call-actions">
-        <button type="button" class="call-btn-circle" id="toggleMuteBtn" title="Muto">🎤</button>
-        <button type="button" class="call-btn-circle" id="toggleCamBtn" title="Camera">📹</button>
-        <button type="button" class="call-btn-circle" id="toggleScreenBtn" title="Condividi schermo">🖥️</button>
-        <button type="button" class="call-btn-circle" id="toggleAddPeerBtn" title="Aggiungi persona">➕</button>
+        <button type="button" class="call-btn-circle" id="toggleCamBtn" title="Telecamera">📹</button>
+        <button type="button" class="call-btn-circle" id="toggleMoreBtn" title="Schermo, suoni, filtri, aggiungi e muta">⋯</button>
+        <button type="button" class="call-btn-circle" id="toggleMinimizeBtn" title="Rimpicciolisci / Espandi">🗕</button>
         <button type="button" class="call-btn-circle" id="toggleSpeakerBtn" title="Altoparlante">🔊</button>
-        <button type="button" class="call-btn-circle call-btn-hangup" id="callHangupBtn" title="Chiudi">✕</button>
+        <button type="button" class="call-btn-circle call-btn-hangup" id="callHangupBtn" title="Esci e chiudi">✕</button>
       </div>
     </div>
   </div>
@@ -477,7 +525,7 @@
       <div class="vc-chat-msgs" id="vcChatMsgs"></div>
       <div class="sticker-bar" id="vcStickerBar"></div>
       <div style="display:flex;gap:6px;">
-        <input type="text" id="vcChatInput" placeholder="Chat condivisa col sito..." style="padding:8px 10px;font-size:13px;" />
+        <input type="text" id="vcChatInput" placeholder="Chat condivisa col sito (anche link)..." style="padding:8px 10px;font-size:13px;" />
         <button id="vcChatSendBtn">Invia</button>
       </div>
     </div>
@@ -572,7 +620,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-    import { getFirestore, collection, query, where, getDocs, doc, updateDoc, setDoc, addDoc, onSnapshot, orderBy, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+    import { getFirestore, collection, query, where, getDocs, doc, updateDoc, setDoc, addDoc, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBBngfapMCA_EmALypTHUkSiPo0xVAUXwc",
@@ -598,15 +646,24 @@
     let typeTimer = null, deferredInstallPrompt = null, swRegistration = null, claimingMissionLock = {};
     let cachedUsers = [], cachedGroups = [];
 
-    // WebRTC DM + Group Video Call state
-    let pc = null, localStream = null, screenStream = null, activeCallId = null, callUnsub = null, candUnsub = null, incomingUnsub = null, groupInviteUnsub = null;
+    // WebRTC call state
+    let pc = null, localStream = null, screenStream = null, activeCallId = null, callUnsub = null, candUnsub = null, incomingUnsub = null, groupInviteUnsub = null, callSfxUnsub = null, lastSfxTs = Date.now();
     let groupCallId = null, groupMembersList = [], groupPeers = {}, groupCallUnsub = null, groupPeersUnsub = null, groupCandUnsubs = {};
     let mutedPeers = {};
     let activeVideoFilter = "none";
-    let isMuted = false, isCamOn = false, isScreenOn = false, isSpeakerOn = true, currentCallMode = "dm", currentDmPeerId = null;
+    let isMuted = false, isCamOn = false, isScreenOn = false, isSpeakerOn = true, isCallMinimized = false, currentCallMode = "dm", currentDmPeerId = null;
     const RTC_CONFIG = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 
-    // Stickers integrati (SVG inline: funzionano ovunque senza asset mancanti)
+    // Linkify sicuro per mandare link cliccabili in chat e in Void Chess
+    function escapeHtml(str = "") {
+      return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function linkifyText(str = "") {
+      const safe = escapeHtml(str);
+      return safe.replace(/(https?:\/\/[^\s<]+)/gi, url => `<a class="chat-link" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
+    }
+
+    // Stickers inline SVG
     const CHAT_STICKERS = [
       { id: "king", label: "KING", svg: `<svg viewBox="0 0 120 120"><rect x="6" y="6" width="108" height="108" rx="22" fill="#ffeb3b" stroke="#000" stroke-width="6"/><polygon points="22,78 28,38 50,58 60,30 70,58 92,38 98,78" fill="#f59e0b" stroke="#000" stroke-width="5"/><rect x="22" y="78" width="76" height="16" rx="4" fill="#d97706" stroke="#000" stroke-width="5"/></svg>` },
       { id: "gg", label: "GG", svg: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#22c55e" stroke="#000" stroke-width="6"/><text x="60" y="74" text-anchor="middle" font-size="44" font-weight="900" fill="#fff" stroke="#000" stroke-width="3">GG</text></svg>` },
@@ -788,174 +845,59 @@
     async function refreshGroups() { const snap = await getDocs(collection(db, "chatGroups")); const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(g => Array.isArray(g.members) && g.members.includes(myDocId)); cachedGroups = list; return list; }
     async function refreshFriendRequests() { const snap = await getDocs(collection(db, "friendRequests")); return snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.to === myDocId && r.status === "pending"); }
 
-    // ---------- WEBRTC AUDIO + VIDEO + SCREEN SHARE + FILTERS + PER-USER MUTE + ADD PEER ----------
+    // ---------- WEBRTC CALL + MINI-BAR + MENU ⋯ + SOUNDS + FILTERS + MUTE + ADD PEER ----------
     function ensureRemoteAudioEl() { let el = document.getElementById("remoteCallAudio"); if (!el) { el = document.createElement("audio"); el.id = "remoteCallAudio"; el.autoplay = true; el.playsInline = true; document.body.appendChild(el); } return el; }
     function getCallId(a, b) { return "call_" + [a, b].sort().join("__"); }
-    function renderCallVideoGrid() {
-      const grid = document.getElementById("callVideoGrid");
-      const tiles = [];
-      if (localStream && ((localStream.getVideoTracks().length > 0 && isCamOn) || isScreenOn)) {
-        tiles.push(`<div class="call-video-tile"><video id="localCallVideo" autoplay muted playsinline style="filter:${isScreenOn ? "none" : activeVideoFilter};"></video><span class="call-video-label">Tu${isScreenOn ? " (Schermo)" : ""}</span></div>`);
+    function syncFilterVisibility() {
+      const showFilters = Boolean(isCamOn && !isScreenOn);
+      const sec = document.getElementById("callFilterSection");
+      if (sec) sec.style.display = showFilters ? "flex" : "none";
+      if (!showFilters) {
+        activeVideoFilter = "none";
+        document.querySelectorAll(".call-filter-chip[data-filter]").forEach(c => c.classList.toggle("active", c.dataset.filter === "none"));
       }
-      if (currentCallMode === "group") {
-        Object.entries(groupPeers).forEach(([peerId, entry]) => {
-          const u = cachedUsers.find(x => x.id === peerId);
-          const isPeerMuted = !!mutedPeers[peerId];
-          if (entry.stream && entry.stream.getVideoTracks().length > 0) {
-            tiles.push(`<div class="call-video-tile"><video id="remoteVid_${peerId}" autoplay playsinline ${isPeerMuted || !isSpeakerOn ? "muted" : ""}></video><span class="call-video-label">${u?.username || peerId}</span><button type="button" class="call-tile-mute-btn ${isPeerMuted ? "muted" : ""}" data-mute-peer="${peerId}" title="Muta/Smuta ${u?.username || peerId}">${isPeerMuted ? "🔇" : "🔊"}</button></div>`);
-          } else {
-            tiles.push(`<div class="call-video-tile"><div style="font-size:44px;">👤</div><span class="call-video-label">${u?.username || peerId}</span><button type="button" class="call-tile-mute-btn ${isPeerMuted ? "muted" : ""}" data-mute-peer="${peerId}" title="Muta/Smuta ${u?.username || peerId}">${isPeerMuted ? "🔇" : "🔊"}</button></div>`);
-          }
-        });
-      } else if (pc && pc._remoteStream && currentDmPeerId) {
-        const isPeerMuted = !!mutedPeers[currentDmPeerId];
-        if (pc._remoteStream.getVideoTracks().length > 0) {
-          tiles.push(`<div class="call-video-tile"><video id="remoteDmVideo" autoplay playsinline ${isPeerMuted || !isSpeakerOn ? "muted" : ""}></video><span class="call-video-label">Remoto</span><button type="button" class="call-tile-mute-btn ${isPeerMuted ? "muted" : ""}" data-mute-peer="${currentDmPeerId}" title="Muta/Smuta">${isPeerMuted ? "🔇" : "🔊"}</button></div>`);
-        }
-      }
-      grid.classList.toggle("active", tiles.length > 0);
-      grid.innerHTML = tiles.join("");
-      const lv = document.getElementById("localCallVideo");
-      if (lv) lv.srcObject = isScreenOn && screenStream ? screenStream : localStream;
-      const rvDm = document.getElementById("remoteDmVideo");
-      if (rvDm && pc?._remoteStream) rvDm.srcObject = pc._remoteStream;
-      Object.entries(groupPeers).forEach(([peerId, entry]) => {
-        const el = document.getElementById("remoteVid_" + peerId);
-        if (el && entry.stream) el.srcObject = entry.stream;
-      });
-      grid.querySelectorAll("[data-mute-peer]").forEach(btn => {
-        btn.onclick = () => {
-          const pid = btn.dataset.mutePeer;
-          mutedPeers[pid] = !mutedPeers[pid];
-          if (currentCallMode !== "group" && pid === currentDmPeerId) {
-            ensureRemoteAudioEl().muted = mutedPeers[pid] || !isSpeakerOn;
-          }
-          renderCallVideoGrid();
+    }
+    function playCallAnnoyingSound(kind) {
+      if (!isSpeakerOn) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        const ctx = new AC(), now = ctx.currentTime;
+        const tone = (freq, start, dur, type = "sawtooth", vol = 0.22, endFreq = null) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = type; o.frequency.setValueAtTime(freq, now + start);
+          if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now + start + dur);
+          g.gain.setValueAtTime(0.001, now + start); g.gain.linearRampToValueAtTime(vol, now + start + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, now + start + dur);
+          o.connect(g); g.connect(ctx.destination); o.start(now + start); o.stop(now + start + dur + 0.02);
         };
+        if (kind === "tromba") { tone(145, 0, 0.45, "sawtooth", 0.28, 128); tone(218, 0.02, 0.43, "square", 0.14, 192); }
+        else if (kind === "piccione") { tone(520, 0, 0.14, "sine", 0.24, 620); tone(460, 0.18, 0.22, "triangle", 0.22, 390); tone(540, 0.45, 0.13, "sine", 0.2, 600); }
+        else if (kind === "allarme") { for (let i = 0; i < 4; i++) tone(720, i * 0.18, 0.15, "sawtooth", 0.22, 1180); }
+        else if (kind === "ronzio") { tone(2400, 0, 0.65, "sawtooth", 0.14, 2950); }
+      } catch (_) {}
+    }
+    function bindCallSoundSync(roomId) {
+      if (callSfxUnsub) { callSfxUnsub(); callSfxUnsub = null; }
+      if (!roomId) return;
+      lastSfxTs = Date.now();
+      callSfxUnsub = onSnapshot(doc(db, "callSounds", roomId), snap => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        if (d.from !== myDocId && (d.ts || 0) > lastSfxTs) { lastSfxTs = d.ts; playCallAnnoyingSound(d.sound); }
       });
     }
-    async function replaceOutgoingVideoTrack(newTrack) {
-      const pcs = currentCallMode === "group" ? Object.values(groupPeers).map(x => x.pc).filter(Boolean) : (pc ? [pc] : []);
-      for (const conn of pcs) {
-        const sender = conn.getSenders().find(s => s.track && s.track.kind === "video");
-        if (sender) await sender.replaceTrack(newTrack);
-        else if (newTrack && localStream) conn.addTrack(newTrack, localStream);
-      }
+    async function triggerCallSound(kind) {
+      playCallAnnoyingSound(kind);
+      const roomId = currentCallMode === "group" ? groupCallId : activeCallId;
+      if (roomId && myDocId) { try { await setDoc(doc(db, "callSounds", roomId), { from: myDocId, sound: kind, ts: Date.now() }, { merge: true }); } catch (_) {} }
     }
-    function cleanupCall() {
-      if (callUnsub) { callUnsub(); callUnsub = null; }
-      if (candUnsub) { candUnsub(); candUnsub = null; }
-      if (groupCallUnsub) { groupCallUnsub(); groupCallUnsub = null; }
-      if (groupPeersUnsub) { groupPeersUnsub(); groupPeersUnsub = null; }
-      Object.values(groupCandUnsubs).forEach(u => u && u());
-      groupCandUnsubs = {};
-      Object.values(groupPeers).forEach(p => { try { p.pc?.close(); } catch (_) {} });
-      groupPeers = {};
-      mutedPeers = {};
-      if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
-      if (pc) { try { pc.close(); } catch (_) {} pc = null; }
-      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-      activeCallId = null; groupCallId = null; groupMembersList = []; currentCallMode = "dm"; currentDmPeerId = null;
-      isMuted = false; isCamOn = false; isScreenOn = false; isSpeakerOn = true; activeVideoFilter = "none";
-      document.getElementById("toggleMuteBtn").classList.remove("active-toggle");
-      document.getElementById("toggleMuteBtn").textContent = "🎤";
-      document.getElementById("toggleCamBtn").classList.remove("active-toggle");
-      document.getElementById("toggleCamBtn").textContent = "📹";
-      document.getElementById("toggleScreenBtn").classList.remove("active-toggle");
-      document.getElementById("toggleSpeakerBtn").classList.remove("active-toggle");
-      document.getElementById("toggleSpeakerBtn").textContent = "🔊";
-      document.getElementById("callAddDrawer").classList.remove("open");
-      document.getElementById("callVideoGrid").classList.remove("active");
-      document.getElementById("callVideoGrid").innerHTML = "";
-      document.querySelectorAll(".call-filter-chip").forEach(c => c.classList.toggle("active", c.dataset.filter === "none"));
-      document.getElementById("callScreenOverlay").classList.remove("open");
-    }
-    function openCallScreen(name, status, maskHtml) {
-      document.getElementById("callPeerName").textContent = name || "Player";
-      document.getElementById("callStatusText").textContent = status;
-      document.getElementById("callAvatar").innerHTML = maskHtml || "📞";
-      document.getElementById("callScreenOverlay").classList.add("open");
-    }
-    async function acquireLocalMedia(wantVideo) {
-      if (localStream) {
-        if (wantVideo && localStream.getVideoTracks().length === 0) {
-          const vStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-          const vt = vStream.getVideoTracks()[0];
-          localStream.addTrack(vt);
-          await replaceOutgoingVideoTrack(vt);
-        }
-        return localStream;
-      }
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: wantVideo ? { facingMode: "user" } : false });
-      return localStream;
-    }
-
-    document.querySelectorAll(".call-filter-chip").forEach(chip => {
-      chip.onclick = () => {
-        activeVideoFilter = chip.dataset.filter;
-        document.querySelectorAll(".call-filter-chip").forEach(c => c.classList.toggle("active", c === chip));
-        const lv = document.getElementById("localCallVideo");
-        if (lv && !isScreenOn) lv.style.filter = activeVideoFilter;
-      };
-    });
-    document.getElementById("toggleMuteBtn").onclick = () => {
-      if (!localStream) return;
-      isMuted = !isMuted;
-      localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
-      document.getElementById("toggleMuteBtn").classList.toggle("active-toggle", isMuted);
-      document.getElementById("toggleMuteBtn").textContent = isMuted ? "🔇" : "🎤";
-    };
-    document.getElementById("toggleCamBtn").onclick = async () => {
-      try {
-        if (!isCamOn) {
-          if (isScreenOn) {
-            screenStream?.getTracks().forEach(t => t.stop());
-            screenStream = null; isScreenOn = false;
-            document.getElementById("toggleScreenBtn").classList.remove("active-toggle");
-          }
-          await acquireLocalMedia(true);
-          localStream.getVideoTracks().forEach(t => { t.enabled = true; });
-          await replaceOutgoingVideoTrack(localStream.getVideoTracks()[0] || null);
-          isCamOn = true;
-          document.getElementById("toggleCamBtn").classList.add("active-toggle");
-          document.getElementById("toggleCamBtn").textContent = "📷";
-        } else {
-          localStream?.getVideoTracks().forEach(t => { t.enabled = false; });
-          isCamOn = false;
-          document.getElementById("toggleCamBtn").classList.remove("active-toggle");
-          document.getElementById("toggleCamBtn").textContent = "📹";
-        }
-        renderCallVideoGrid();
-      } catch (_) { alert("Impossibile attivare la fotocamera."); }
-    };
-    document.getElementById("toggleScreenBtn").onclick = async () => {
-      try {
-        if (!isScreenOn) {
-          screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-          const st = screenStream.getVideoTracks()[0];
-          st.onended = () => { if (isScreenOn) document.getElementById("toggleScreenBtn").click(); };
-          await replaceOutgoingVideoTrack(st);
-          isScreenOn = true;
-          document.getElementById("toggleScreenBtn").classList.add("active-toggle");
-        } else {
-          screenStream?.getTracks().forEach(t => t.stop());
-          screenStream = null; isScreenOn = false;
-          document.getElementById("toggleScreenBtn").classList.remove("active-toggle");
-          const camTrack = isCamOn ? localStream?.getVideoTracks()[0] : null;
-          await replaceOutgoingVideoTrack(camTrack || null);
-        }
-        renderCallVideoGrid();
-      } catch (_) {}
-    };
-    document.getElementById("toggleAddPeerBtn").onclick = async () => {
-      const drawer = document.getElementById("callAddDrawer");
-      drawer.classList.toggle("open");
-      if (!drawer.classList.contains("open")) return;
-      const listEl = document.getElementById("callAddList");
+    async function populateCallMoreDrawer() {
+      syncFilterVisibility();
+      const addList = document.getElementById("callAddList");
+      const muteList = document.getElementById("callMuteList");
       const users = await refreshUsers();
       const others = users.filter(u => u.id !== myDocId && !groupPeers[u.id] && u.id !== currentDmPeerId);
-      listEl.innerHTML = others.map(u => `<button type="button" class="call-filter-chip" data-inv-call="${u.id}">+ ${u.username || u.id}</button>`).join("") || `<span style="font-size:12px;">Nessun altro utente disponibile</span>`;
-      listEl.querySelectorAll("[data-inv-call]").forEach(btn => {
+      addList.innerHTML = others.map(u => `<button type="button" class="call-filter-chip" data-inv-call="${u.id}">+ ${u.username || u.id}</button>`).join("") || `<span style="font-size:12px;">Nessun altro utente</span>`;
+      addList.querySelectorAll("[data-inv-call]").forEach(btn => {
         btn.onclick = async () => {
           const targetId = btn.dataset.invCall;
           const roomGId = groupCallId || ("gcall_live_" + Date.now());
@@ -965,202 +907,207 @@
             if (oldPeer) await addDoc(collection(db, "groupCallInvites"), { to: oldPeer, fromName: window.myUserName || "Player", groupId: roomGId.replace(/^gcall_/, ""), groupName: "Chiamata di gruppo", hasVideo: isCamOn, status: "pending", createdAt: Date.now() });
           }
           await addDoc(collection(db, "groupCallInvites"), { to: targetId, fromName: window.myUserName || "Player", groupId: roomGId.replace(/^gcall_/, ""), groupName: "Chiamata di gruppo", hasVideo: isCamOn, status: "pending", createdAt: Date.now() });
-          btn.textContent = "Invitato!";
-          btn.disabled = true;
+          btn.textContent = "Invitato!"; btn.disabled = true;
         };
       });
+
+      const peerIds = currentCallMode === "group" ? Object.keys(groupPeers) : (currentDmPeerId ? [currentDmPeerId] : []);
+      muteList.innerHTML = `<button type="button" class="call-filter-chip ${isMuted ? "active" : ""}" id="drawerMuteMeBtn">${isMuted ? "🔇 Tu (Mutato)" : "🎤 Tu"}</button>` +
+        peerIds.map(pid => {
+          const u = users.find(x => x.id === pid);
+          const m = !!mutedPeers[pid];
+          return `<button type="button" class="call-filter-chip ${m ? "active" : ""}" data-drawer-mute="${pid}">${m ? "🔇" : "🔊"} ${u?.username || pid}</button>`;
+        }).join("");
+      document.getElementById("drawerMuteMeBtn").onclick = () => {
+        if (!localStream) return;
+        isMuted = !isMuted;
+        localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
+        populateCallMoreDrawer();
+      };
+      muteList.querySelectorAll("[data-drawer-mute]").forEach(btn => {
+        btn.onclick = () => {
+          const pid = btn.dataset.drawerMute;
+          mutedPeers[pid] = !mutedPeers[pid];
+          if (currentCallMode !== "group" && pid === currentDmPeerId) ensureRemoteAudioEl().muted = mutedPeers[pid] || !isSpeakerOn;
+          renderCallVideoGrid();
+          populateCallMoreDrawer();
+        };
+      });
+    }
+
+    function renderCallVideoGrid() {
+      const grid = document.getElementById("callVideoGrid");
+      const tiles = [];
+      if (localStream && ((localStream.getVideoTracks().length > 0 && isCamOn) || isScreenOn)) {
+        tiles.push(`<div class="call-video-tile"><video id="localCallVideo" autoplay muted playsinline style="filter:${isScreenOn ? "none" : activeVideoFilter};"></video><span class="call-video-label">Tu${isScreenOn ? " (Schermo)" : ""}</span></div>`);
+      }
+      if (currentCallMode === "group") {
+        Object.entries(groupPeers).forEach(([peerId, entry]) => {
+          const u = cachedUsers.find(x => x.id === peerId), isPeerMuted = !!mutedPeers[peerId];
+          if (entry.stream && entry.stream.getVideoTracks().length > 0) tiles.push(`<div class="call-video-tile"><video id="remoteVid_${peerId}" autoplay playsinline ${isPeerMuted || !isSpeakerOn ? "muted" : ""}></video><span class="call-video-label">${u?.username || peerId}</span><button type="button" class="call-tile-mute-btn ${isPeerMuted ? "muted" : ""}" data-mute-peer="${peerId}">${isPeerMuted ? "🔇" : "🔊"}</button></div>`);
+          else tiles.push(`<div class="call-video-tile"><div style="font-size:44px;">👤</div><span class="call-video-label">${u?.username || peerId}</span><button type="button" class="call-tile-mute-btn ${isPeerMuted ? "muted" : ""}" data-mute-peer="${peerId}">${isPeerMuted ? "🔇" : "🔊"}</button></div>`);
+        });
+      } else if (pc && pc._remoteStream && currentDmPeerId && pc._remoteStream.getVideoTracks().length > 0) {
+        const isPeerMuted = !!mutedPeers[currentDmPeerId];
+        tiles.push(`<div class="call-video-tile"><video id="remoteDmVideo" autoplay playsinline ${isPeerMuted || !isSpeakerOn ? "muted" : ""}></video><span class="call-video-label">Remoto</span><button type="button" class="call-tile-mute-btn ${isPeerMuted ? "muted" : ""}" data-mute-peer="${currentDmPeerId}">${isPeerMuted ? "🔇" : "🔊"}</button></div>`);
+      }
+      grid.classList.toggle("active", tiles.length > 0);
+      grid.innerHTML = tiles.join("");
+      const lv = document.getElementById("localCallVideo"); if (lv) lv.srcObject = isScreenOn && screenStream ? screenStream : localStream;
+      const rvDm = document.getElementById("remoteDmVideo"); if (rvDm && pc?._remoteStream) rvDm.srcObject = pc._remoteStream;
+      Object.entries(groupPeers).forEach(([peerId, entry]) => { const el = document.getElementById("remoteVid_" + peerId); if (el && entry.stream) el.srcObject = entry.stream; });
+      grid.querySelectorAll("[data-mute-peer]").forEach(btn => {
+        btn.onclick = () => { const pid = btn.dataset.mutePeer; mutedPeers[pid] = !mutedPeers[pid]; if (currentCallMode !== "group" && pid === currentDmPeerId) ensureRemoteAudioEl().muted = mutedPeers[pid] || !isSpeakerOn; renderCallVideoGrid(); };
+      });
+    }
+    async function replaceOutgoingVideoTrack(newTrack) {
+      const pcs = currentCallMode === "group" ? Object.values(groupPeers).map(x => x.pc).filter(Boolean) : (pc ? [pc] : []);
+      for (const conn of pcs) { const sender = conn.getSenders().find(s => s.track && s.track.kind === "video"); if (sender) await sender.replaceTrack(newTrack); else if (newTrack && localStream) conn.addTrack(newTrack, localStream); }
+    }
+    function cleanupCall() {
+      if (callUnsub) { callUnsub(); callUnsub = null; } if (candUnsub) { candUnsub(); candUnsub = null; }
+      if (callSfxUnsub) { callSfxUnsub(); callSfxUnsub = null; }
+      if (groupCallUnsub) { groupCallUnsub(); groupCallUnsub = null; } if (groupPeersUnsub) { groupPeersUnsub(); groupPeersUnsub = null; }
+      Object.values(groupCandUnsubs).forEach(u => u && u()); groupCandUnsubs = {};
+      Object.values(groupPeers).forEach(p => { try { p.pc?.close(); } catch (_) {} }); groupPeers = {}; mutedPeers = {};
+      if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
+      if (pc) { try { pc.close(); } catch (_) {} pc = null; }
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      activeCallId = null; groupCallId = null; groupMembersList = []; currentCallMode = "dm"; currentDmPeerId = null;
+      isMuted = false; isCamOn = false; isScreenOn = false; isSpeakerOn = true; isCallMinimized = false; activeVideoFilter = "none";
+      document.getElementById("toggleCamBtn").classList.remove("active-toggle"); document.getElementById("toggleCamBtn").textContent = "📹";
+      document.getElementById("drawerScreenBtn").classList.remove("active");
+      document.getElementById("toggleSpeakerBtn").classList.remove("active-toggle"); document.getElementById("toggleSpeakerBtn").textContent = "🔊";
+      document.getElementById("toggleMinimizeBtn").textContent = "🗕";
+      document.getElementById("callMoreDrawer").classList.remove("open"); document.getElementById("callFilterSection").style.display = "none";
+      document.getElementById("callVideoGrid").classList.remove("active"); document.getElementById("callVideoGrid").innerHTML = "";
+      const ov = document.getElementById("callScreenOverlay"); ov.classList.remove("open", "minimized");
+    }
+    function openCallScreen(name, status, maskHtml) {
+      document.getElementById("callPeerName").textContent = name || "Player";
+      document.getElementById("callStatusText").textContent = status;
+      document.getElementById("callAvatar").innerHTML = maskHtml || "📞";
+      const ov = document.getElementById("callScreenOverlay"); ov.classList.remove("minimized"); ov.classList.add("open");
+      syncFilterVisibility();
+    }
+    async function acquireLocalMedia(wantVideo) {
+      if (localStream) {
+        if (wantVideo && localStream.getVideoTracks().length === 0) { const vStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false }); const vt = vStream.getVideoTracks()[0]; localStream.addTrack(vt); await replaceOutgoingVideoTrack(vt); }
+        return localStream;
+      }
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: wantVideo ? { facingMode: "user" } : false });
+      return localStream;
+    }
+
+    document.querySelectorAll(".call-filter-chip[data-filter]").forEach(chip => {
+      chip.onclick = () => {
+        activeVideoFilter = chip.dataset.filter;
+        document.querySelectorAll(".call-filter-chip[data-filter]").forEach(c => c.classList.toggle("active", c === chip));
+        const lv = document.getElementById("localCallVideo"); if (lv && !isScreenOn) lv.style.filter = activeVideoFilter;
+      };
+    });
+    document.querySelectorAll("#callSoundRow [data-sfx]").forEach(btn => { btn.onclick = () => triggerCallSound(btn.dataset.sfx); });
+    document.getElementById("toggleMoreBtn").onclick = async () => { const d = document.getElementById("callMoreDrawer"); d.classList.toggle("open"); if (d.classList.contains("open")) await populateCallMoreDrawer(); };
+    document.getElementById("toggleMinimizeBtn").onclick = () => { isCallMinimized = !isCallMinimized; document.getElementById("callScreenOverlay").classList.toggle("minimized", isCallMinimized); document.getElementById("toggleMinimizeBtn").textContent = isCallMinimized ? "🗖" : "🗕"; };
+    document.getElementById("toggleCamBtn").onclick = async () => {
+      try {
+        if (!isCamOn) {
+          if (isScreenOn) { screenStream?.getTracks().forEach(t => t.stop()); screenStream = null; isScreenOn = false; document.getElementById("drawerScreenBtn").classList.remove("active"); }
+          await acquireLocalMedia(true); localStream.getVideoTracks().forEach(t => { t.enabled = true; }); await replaceOutgoingVideoTrack(localStream.getVideoTracks()[0] || null);
+          isCamOn = true; document.getElementById("toggleCamBtn").classList.add("active-toggle"); document.getElementById("toggleCamBtn").textContent = "📷";
+        } else {
+          localStream?.getVideoTracks().forEach(t => { t.enabled = false; }); isCamOn = false;
+          document.getElementById("toggleCamBtn").classList.remove("active-toggle"); document.getElementById("toggleCamBtn").textContent = "📹";
+        }
+        syncFilterVisibility(); renderCallVideoGrid();
+      } catch (_) { alert("Impossibile attivare la fotocamera."); }
+    };
+    document.getElementById("drawerScreenBtn").onclick = async () => {
+      try {
+        if (!isScreenOn) {
+          screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+          const st = screenStream.getVideoTracks()[0]; st.onended = () => { if (isScreenOn) document.getElementById("drawerScreenBtn").click(); };
+          await replaceOutgoingVideoTrack(st); isScreenOn = true; document.getElementById("drawerScreenBtn").classList.add("active");
+        } else {
+          screenStream?.getTracks().forEach(t => t.stop()); screenStream = null; isScreenOn = false; document.getElementById("drawerScreenBtn").classList.remove("active");
+          await replaceOutgoingVideoTrack(isCamOn ? (localStream?.getVideoTracks()[0] || null) : null);
+        }
+        syncFilterVisibility(); renderCallVideoGrid();
+      } catch (_) {}
     };
     document.getElementById("toggleSpeakerBtn").onclick = () => {
-      const a = ensureRemoteAudioEl();
-      isSpeakerOn = !isSpeakerOn;
-      a.muted = !isSpeakerOn;
+      const a = ensureRemoteAudioEl(); isSpeakerOn = !isSpeakerOn; a.muted = !isSpeakerOn;
       document.querySelectorAll("#callVideoGrid video:not(#localCallVideo)").forEach(v => { v.muted = !isSpeakerOn; });
-      document.getElementById("toggleSpeakerBtn").classList.toggle("active-toggle", !isSpeakerOn);
-      document.getElementById("toggleSpeakerBtn").textContent = isSpeakerOn ? "🔊" : "🔈";
+      document.getElementById("toggleSpeakerBtn").classList.toggle("active-toggle", !isSpeakerOn); document.getElementById("toggleSpeakerBtn").textContent = isSpeakerOn ? "🔊" : "🔈";
     };
     document.getElementById("callHangupBtn").onclick = () => endCall(activeCallId);
 
     async function startOutgoingCall(peerObj, peerName, withVideo = false) {
       if (!myDocId || !peerObj?.id) return;
-      currentCallMode = "dm"; currentDmPeerId = peerObj.id;
-      const callId = getCallId(myDocId, peerObj.id);
-      activeCallId = callId;
-      isCamOn = withVideo;
+      currentCallMode = "dm"; currentDmPeerId = peerObj.id; const callId = getCallId(myDocId, peerObj.id); activeCallId = callId; isCamOn = withVideo;
       document.getElementById("toggleCamBtn").classList.toggle("active-toggle", withVideo);
       openCallScreen(peerName, withVideo ? "Videochiamando..." : "Chiamando...", getMaskHtml(peerObj.activeMask, 92, peerObj));
-      await acquireLocalMedia(withVideo);
-      renderCallVideoGrid();
-      pc = new RTCPeerConnection(RTC_CONFIG);
-      pc._remoteStream = new MediaStream();
-      localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-      const remAudio = ensureRemoteAudioEl();
-      pc.ontrack = e => {
-        e.streams[0]?.getTracks().forEach(tr => pc._remoteStream.addTrack(tr));
-        remAudio.srcObject = pc._remoteStream;
-        renderCallVideoGrid();
-      };
-      const col = collection(db, "calls", callId, "callerCandidates");
-      pc.onicecandidate = async e => { if (e.candidate) await addDoc(col, e.candidate.toJSON()); };
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
+      bindCallSoundSync(callId);
+      await acquireLocalMedia(withVideo); renderCallVideoGrid();
+      pc = new RTCPeerConnection(RTC_CONFIG); pc._remoteStream = new MediaStream(); localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+      const remAudio = ensureRemoteAudioEl(); pc.ontrack = e => { e.streams[0]?.getTracks().forEach(tr => pc._remoteStream.addTrack(tr)); remAudio.srcObject = pc._remoteStream; renderCallVideoGrid(); };
+      const col = collection(db, "calls", callId, "callerCandidates"); pc.onicecandidate = async e => { if (e.candidate) await addDoc(col, e.candidate.toJSON()); };
+      const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
       await setDoc(doc(db, "calls", callId), { callerId: myDocId, calleeId: peerObj.id, hasVideo: withVideo, status: "ringing", offer: { type: offer.type, sdp: offer.sdp }, updatedAt: Date.now() });
-      callUnsub = onSnapshot(doc(db, "calls", callId), async s => {
-        if (!s.exists()) return cleanupCall();
-        const d = s.data();
-        if (d.status === "ended") return cleanupCall();
-        if (d.answer && pc && !pc.currentRemoteDescription) {
-          await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
-          document.getElementById("callStatusText").textContent = "In chiamata";
-        }
-      });
-      candUnsub = onSnapshot(collection(db, "calls", callId, "calleeCandidates"), s => {
-        s.docChanges().forEach(async ch => { if (ch.type === "added" && pc) await pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())); });
-      });
+      callUnsub = onSnapshot(doc(db, "calls", callId), async s => { if (!s.exists()) return cleanupCall(); const d = s.data(); if (d.status === "ended") return cleanupCall(); if (d.answer && pc && !pc.currentRemoteDescription) { await pc.setRemoteDescription(new RTCSessionDescription(d.answer)); document.getElementById("callStatusText").textContent = "In chiamata"; } });
+      candUnsub = onSnapshot(collection(db, "calls", callId, "calleeCandidates"), s => { s.docChanges().forEach(async ch => { if (ch.type === "added" && pc) await pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())); }); });
     }
-
     async function answerIncomingCall(callId, callData) {
-      currentCallMode = "dm"; currentDmPeerId = callData.callerId;
-      activeCallId = callId;
-      const wantVideo = !!callData.hasVideo;
-      isCamOn = wantVideo;
+      currentCallMode = "dm"; currentDmPeerId = callData.callerId; activeCallId = callId; const wantVideo = !!callData.hasVideo; isCamOn = wantVideo;
       document.getElementById("toggleCamBtn").classList.toggle("active-toggle", wantVideo);
-      openCallScreen("In chiamata", "Connessione...", "📞");
-      await acquireLocalMedia(wantVideo);
-      renderCallVideoGrid();
-      pc = new RTCPeerConnection(RTC_CONFIG);
-      pc._remoteStream = new MediaStream();
-      localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-      const remAudio = ensureRemoteAudioEl();
-      pc.ontrack = e => {
-        e.streams[0]?.getTracks().forEach(tr => pc._remoteStream.addTrack(tr));
-        remAudio.srcObject = pc._remoteStream;
-        renderCallVideoGrid();
-      };
-      const col = collection(db, "calls", callId, "calleeCandidates");
-      pc.onicecandidate = async e => { if (e.candidate) await addDoc(col, e.candidate.toJSON()); };
-      await pc.setRemoteDescription(new RTCSessionDescription(callData.offer));
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
+      openCallScreen("In chiamata", "Connessione...", "📞"); bindCallSoundSync(callId);
+      await acquireLocalMedia(wantVideo); renderCallVideoGrid();
+      pc = new RTCPeerConnection(RTC_CONFIG); pc._remoteStream = new MediaStream(); localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+      const remAudio = ensureRemoteAudioEl(); pc.ontrack = e => { e.streams[0]?.getTracks().forEach(tr => pc._remoteStream.addTrack(tr)); remAudio.srcObject = pc._remoteStream; renderCallVideoGrid(); };
+      const col = collection(db, "calls", callId, "calleeCandidates"); pc.onicecandidate = async e => { if (e.candidate) await addDoc(col, e.candidate.toJSON()); };
+      await pc.setRemoteDescription(new RTCSessionDescription(callData.offer)); const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
       await setDoc(doc(db, "calls", callId), { status: "accepted", answer: { type: answer.type, sdp: answer.sdp }, updatedAt: Date.now() }, { merge: true });
       document.getElementById("callStatusText").textContent = "In chiamata";
       callUnsub = onSnapshot(doc(db, "calls", callId), s => { if (!s.exists() || s.data().status === "ended") cleanupCall(); });
-      candUnsub = onSnapshot(collection(db, "calls", callId, "callerCandidates"), s => {
-        s.docChanges().forEach(async ch => { if (ch.type === "added" && pc) await pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())); });
-      });
+      candUnsub = onSnapshot(collection(db, "calls", callId, "callerCandidates"), s => { s.docChanges().forEach(async ch => { if (ch.type === "added" && pc) await pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())); }); });
     }
-
     async function joinGroupCall(groupObj, withVideo = false) {
       if (!myDocId || !groupObj?.id) return;
-      currentCallMode = "group"; currentDmPeerId = null;
-      groupCallId = "gcall_" + groupObj.id;
-      activeCallId = groupCallId;
-      groupMembersList = Array.isArray(groupObj.members) ? groupObj.members : [myDocId];
-      isCamOn = withVideo;
+      currentCallMode = "group"; currentDmPeerId = null; groupCallId = "gcall_" + groupObj.id; activeCallId = groupCallId; groupMembersList = Array.isArray(groupObj.members) ? groupObj.members : [myDocId]; isCamOn = withVideo;
       document.getElementById("toggleCamBtn").classList.toggle("active-toggle", withVideo);
-      openCallScreen(`👥 ${groupObj.name}`, "Connessione al gruppo...", "👥");
-      await acquireLocalMedia(withVideo);
-      renderCallVideoGrid();
-
-      const myPeerRef = doc(db, "groupCalls", groupCallId, "peers", myDocId);
-      await setDoc(myPeerRef, { userId: myDocId, userName: window.myUserName || "Player", active: true, updatedAt: Date.now() }, { merge: true });
-
+      openCallScreen(`👥 ${groupObj.name}`, "Connessione al gruppo...", "👥"); bindCallSoundSync(groupCallId);
+      await acquireLocalMedia(withVideo); renderCallVideoGrid();
+      await setDoc(doc(db, "groupCalls", groupCallId, "peers", myDocId), { userId: myDocId, userName: window.myUserName || "Player", active: true, updatedAt: Date.now() }, { merge: true });
       const ensurePeerConn = async (remoteId, isInitiator) => {
-        if (remoteId === myDocId) return;
-        if (groupPeers[remoteId]?.pc) return groupPeers[remoteId].pc;
-        const conn = new RTCPeerConnection(RTC_CONFIG);
-        const rStream = new MediaStream();
-        groupPeers[remoteId] = { pc: conn, stream: rStream };
-        localStream.getTracks().forEach(t => conn.addTrack(t, localStream));
-        const remAudio = ensureRemoteAudioEl();
-        conn.ontrack = e => {
-          e.streams[0]?.getTracks().forEach(tr => rStream.addTrack(tr));
-          remAudio.srcObject = rStream;
-          renderCallVideoGrid();
-        };
-        const pairKey = [myDocId, remoteId].sort().join("__");
-        const candCol = collection(db, "groupCalls", groupCallId, "signals", pairKey, "candidates_" + myDocId);
+        if (remoteId === myDocId) return; if (groupPeers[remoteId]?.pc) return groupPeers[remoteId].pc;
+        const conn = new RTCPeerConnection(RTC_CONFIG), rStream = new MediaStream(); groupPeers[remoteId] = { pc: conn, stream: rStream }; localStream.getTracks().forEach(t => conn.addTrack(t, localStream));
+        const remAudio = ensureRemoteAudioEl(); conn.ontrack = e => { e.streams[0]?.getTracks().forEach(tr => rStream.addTrack(tr)); remAudio.srcObject = rStream; renderCallVideoGrid(); };
+        const pairKey = [myDocId, remoteId].sort().join("__"), candCol = collection(db, "groupCalls", groupCallId, "signals", pairKey, "candidates_" + myDocId);
         conn.onicecandidate = async e => { if (e.candidate) await addDoc(candCol, e.candidate.toJSON()); };
         const remoteCandCol = collection(db, "groupCalls", groupCallId, "signals", pairKey, "candidates_" + remoteId);
-        if (!groupCandUnsubs[pairKey]) {
-          groupCandUnsubs[pairKey] = onSnapshot(remoteCandCol, snap => {
-            snap.docChanges().forEach(async ch => { if (ch.type === "added" && groupPeers[remoteId]?.pc) await groupPeers[remoteId].pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())).catch(() => {}); });
-          });
-        }
-        if (isInitiator) {
-          const offer = await conn.createOffer();
-          await conn.setLocalDescription(offer);
-          await setDoc(doc(db, "groupCalls", groupCallId, "signals", pairKey), { offer: { type: offer.type, sdp: offer.sdp }, offerFrom: myDocId, updatedAt: Date.now() }, { merge: true });
-        }
+        if (!groupCandUnsubs[pairKey]) groupCandUnsubs[pairKey] = onSnapshot(remoteCandCol, snap => { snap.docChanges().forEach(async ch => { if (ch.type === "added" && groupPeers[remoteId]?.pc) await groupPeers[remoteId].pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())).catch(() => {}); }); });
+        if (isInitiator) { const offer = await conn.createOffer(); await conn.setLocalDescription(offer); await setDoc(doc(db, "groupCalls", groupCallId, "signals", pairKey), { offer: { type: offer.type, sdp: offer.sdp }, offerFrom: myDocId, updatedAt: Date.now() }, { merge: true }); }
         return conn;
       };
-
-      groupPeersUnsub = onSnapshot(collection(db, "groupCalls", groupCallId, "peers"), async snap => {
-        const activeIds = snap.docs.filter(d => d.data().active && d.id !== myDocId).map(d => d.id);
-        document.getElementById("callStatusText").textContent = `In chiamata di gruppo (${activeIds.length + 1} connessi)`;
-        for (const rid of activeIds) await ensurePeerConn(rid, myDocId < rid);
-        renderCallVideoGrid();
-      });
-
+      groupPeersUnsub = onSnapshot(collection(db, "groupCalls", groupCallId, "peers"), async snap => { const activeIds = snap.docs.filter(d => d.data().active && d.id !== myDocId).map(d => d.id); document.getElementById("callStatusText").textContent = `In chiamata di gruppo (${activeIds.length + 1} connessi)`; for (const rid of activeIds) await ensurePeerConn(rid, myDocId < rid); renderCallVideoGrid(); });
       groupCallUnsub = onSnapshot(collection(db, "groupCalls", groupCallId, "signals"), async snap => {
         for (const ch of snap.docChanges()) {
-          if (ch.type !== "added" && ch.type !== "modified") continue;
-          const sig = ch.doc.data();
-          const parts = ch.doc.id.split("__");
-          const remoteId = parts[0] === myDocId ? parts[1] : parts[0];
-          if (!remoteId || remoteId === myDocId) continue;
-          const conn = await ensurePeerConn(remoteId, false);
-          if (sig.offer && sig.offerFrom === remoteId && !conn.currentRemoteDescription) {
-            await conn.setRemoteDescription(new RTCSessionDescription(sig.offer));
-            const answer = await conn.createAnswer();
-            await conn.setLocalDescription(answer);
-            await setDoc(doc(db, "groupCalls", groupCallId, "signals", ch.doc.id), { answer: { type: answer.type, sdp: answer.sdp }, answerFrom: myDocId }, { merge: true });
-          } else if (sig.answer && sig.answerFrom === remoteId && conn.signalingState === "have-local-offer") {
-            await conn.setRemoteDescription(new RTCSessionDescription(sig.answer));
-          }
+          if (ch.type !== "added" && ch.type !== "modified") continue; const sig = ch.doc.data(), parts = ch.doc.id.split("__"), remoteId = parts[0] === myDocId ? parts[1] : parts[0];
+          if (!remoteId || remoteId === myDocId) continue; const conn = await ensurePeerConn(remoteId, false);
+          if (sig.offer && sig.offerFrom === remoteId && !conn.currentRemoteDescription) { await conn.setRemoteDescription(new RTCSessionDescription(sig.offer)); const answer = await conn.createAnswer(); await conn.setLocalDescription(answer); await setDoc(doc(db, "groupCalls", groupCallId, "signals", ch.doc.id), { answer: { type: answer.type, sdp: answer.sdp }, answerFrom: myDocId }, { merge: true }); }
+          else if (sig.answer && sig.answerFrom === remoteId && conn.signalingState === "have-local-offer") await conn.setRemoteDescription(new RTCSessionDescription(sig.answer));
         }
       });
     }
-
     async function endCall(callId) {
-      if (currentCallMode === "group" && groupCallId && myDocId) {
-        try { await setDoc(doc(db, "groupCalls", groupCallId, "peers", myDocId), { active: false }, { merge: true }); } catch (_) {}
-      } else {
-        const id = callId || activeCallId;
-        if (id) { try { await setDoc(doc(db, "calls", id), { status: "ended" }, { merge: true }); } catch (_) {} }
-      }
+      if (currentCallMode === "group" && groupCallId && myDocId) { try { await setDoc(doc(db, "groupCalls", groupCallId, "peers", myDocId), { active: false }, { merge: true }); } catch (_) {} }
+      else { const id = callId || activeCallId; if (id) { try { await setDoc(doc(db, "calls", id), { status: "ended" }, { merge: true }); } catch (_) {} } }
       cleanupCall();
     }
     function listenIncomingCalls() {
       if (incomingUnsub || !myDocId) return;
-      incomingUnsub = onSnapshot(collection(db, "calls"), snap => {
-        snap.docChanges().forEach(ch => {
-          if (ch.type !== "added" && ch.type !== "modified") return;
-          const d = ch.doc.data();
-          if (d.calleeId === myDocId && d.status === "ringing" && !activeCallId) {
-            playBeep(880, 0.35);
-            const label = d.hasVideo ? "Videochiamata in arrivo" : "Chiamata in arrivo";
-            if (confirm(`${label} in Confusion14. Vuoi rispondere?`)) answerIncomingCall(ch.doc.id, d).catch(() => cleanupCall());
-            else endCall(ch.doc.id);
-          }
-        });
-      });
-      if (!groupInviteUnsub) {
-        groupInviteUnsub = onSnapshot(collection(db, "groupCallInvites"), snap => {
-          snap.docChanges().forEach(ch => {
-            if (ch.type !== "added") return;
-            const inv = ch.doc.data();
-            if (inv.to === myDocId && inv.status === "pending" && !activeCallId) {
-              playBeep(920, 0.3);
-              if (confirm(`${inv.fromName || "Un amico"} ti invita in "${inv.groupName || "Chiamata di gruppo"}". Entrare?`)) {
-                updateDoc(doc(db, "groupCallInvites", ch.doc.id), { status: "accepted" }).catch(() => {});
-                joinGroupCall({ id: inv.groupId, name: inv.groupName || "Chiamata di gruppo", members: [myDocId] }, !!inv.hasVideo).catch(() => cleanupCall());
-              } else {
-                updateDoc(doc(db, "groupCallInvites", ch.doc.id), { status: "declined" }).catch(() => {});
-              }
-            }
-          });
-        });
-      }
+      incomingUnsub = onSnapshot(collection(db, "calls"), snap => { snap.docChanges().forEach(ch => { if (ch.type !== "added" && ch.type !== "modified") return; const d = ch.doc.data(); if (d.calleeId === myDocId && d.status === "ringing" && !activeCallId) { playBeep(880, 0.35); if (confirm(`${d.hasVideo ? "Videochiamata" : "Chiamata"} in arrivo in Confusion14. Rispondere?`)) answerIncomingCall(ch.doc.id, d).catch(() => cleanupCall()); else endCall(ch.doc.id); } }); });
+      if (!groupInviteUnsub) groupInviteUnsub = onSnapshot(collection(db, "groupCallInvites"), snap => { snap.docChanges().forEach(ch => { if (ch.type !== "added") return; const inv = ch.doc.data(); if (inv.to === myDocId && inv.status === "pending" && !activeCallId) { playBeep(920, 0.3); if (confirm(`${inv.fromName || "Un amico"} ti invita in "${inv.groupName || "Chiamata di gruppo"}". Entrare?`)) { updateDoc(doc(db, "groupCallInvites", ch.doc.id), { status: "accepted" }).catch(() => {}); joinGroupCall({ id: inv.groupId, name: inv.groupName || "Chiamata di gruppo", members: [myDocId] }, !!inv.hasVideo).catch(() => cleanupCall()); } else updateDoc(doc(db, "groupCallInvites", ch.doc.id), { status: "declined" }).catch(() => {}); } }); });
     }
 
     function openIdModal(u, ro) {
@@ -1194,18 +1141,12 @@
 
     // ---------- VOID CHESS ----------
     const VC_ABILITIES = [
-      { id: "diag", label: "Movimento in diagonale (-3)", delta: -3, kingOk: true },
-      { id: "horiz", label: "Movimento in orizzontale (-3)", delta: -3, kingOk: true },
-      { id: "unlim", label: "Movimento illimitato (-2)", delta: -2, kingOk: true },
-      { id: "knight", label: "Movimento a L (-2)", delta: -2, kingOk: true },
-      { id: "sacrifice", label: "Sacrificio (-3)", delta: -3, kingOk: false },
-      { id: "reproductive", label: "Riproduttivo (-3)", delta: -3, kingOk: false },
-      { id: "importance", label: "Importanza (-3)", delta: -3, kingOk: false },
-      { id: "revenge", label: "Vendetta (-4)", delta: -4, kingOk: false },
-      { id: "parity", label: "Parità (+2)", delta: +2, kingOk: false },
-      { id: "betrayal", label: "Tradimento (+3)", delta: +3, kingOk: false },
-      { id: "voodoo", label: "Voodoo (-4)", delta: -4, kingOk: false },
-      { id: "promotion", label: "Promozione (-3)", delta: -3, kingOk: false },
+      { id: "diag", label: "Movimento in diagonale (-3)", delta: -3, kingOk: true }, { id: "horiz", label: "Movimento in orizzontale (-3)", delta: -3, kingOk: true },
+      { id: "unlim", label: "Movimento illimitato (-2)", delta: -2, kingOk: true }, { id: "knight", label: "Movimento a L (-2)", delta: -2, kingOk: true },
+      { id: "sacrifice", label: "Sacrificio (-3)", delta: -3, kingOk: false }, { id: "reproductive", label: "Riproduttivo (-3)", delta: -3, kingOk: false },
+      { id: "importance", label: "Importanza (-3)", delta: -3, kingOk: false }, { id: "revenge", label: "Vendetta (-4)", delta: -4, kingOk: false },
+      { id: "parity", label: "Parità (+2)", delta: +2, kingOk: false }, { id: "betrayal", label: "Tradimento (+3)", delta: +3, kingOk: false },
+      { id: "voodoo", label: "Voodoo (-4)", delta: -4, kingOk: false }, { id: "promotion", label: "Promozione (-3)", delta: -3, kingOk: false },
       { id: "gamble", label: "Gioco d'azzardo (-3)", delta: -3, kingOk: false }
     ];
     const SeriousMusic = (() => {
@@ -1217,31 +1158,16 @@
       const start = () => { if (timer || !enabled) return; timer = setInterval(() => { if (!enabled) return; const b = bass[step % bass.length]; playNote(b, 2.3, "sawtooth", 0.022, 240); playNote(b * 2, 1.8, "triangle", 0.018, 380); if (step % 2 === 0) playNote(pad[(step / 2) % pad.length], 3.1, "sine", 0.024, 680); if (step % 4 === 2) playNote(b * 3, 1.2, "triangle", 0.012, 520); step++; }, 1750); };
       const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
       const sfx = (freq, dur, type = "triangle", vol = 0.12) => { const c = ensure(); if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(freq, c.currentTime); g.gain.setValueAtTime(vol, c.currentTime); g.gain.exponentialRampToValueAtTime(0.0008, c.currentTime + dur); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + dur); };
-      return {
-        unlock: () => { ensure(); start(); }, toggle: () => { enabled = !enabled; if (enabled) { ensure(); start(); } else stop(); return enabled; }, stop,
-        place: () => sfx(360, 0.15, "triangle", 0.12), move: () => sfx(460, 0.11, "sine", 0.1),
-        capture: () => { sfx(180, 0.18, "sawtooth", 0.14); setTimeout(() => sfx(110, 0.24, "square", 0.1), 70); },
-        death: () => { sfx(220, 0.24, "sawtooth", 0.12); setTimeout(() => sfx(98, 0.3, "triangle", 0.12), 90); },
-        error: () => sfx(140, 0.15, "square", 0.08)
-      };
+      return { unlock: () => { ensure(); start(); }, toggle: () => { enabled = !enabled; if (enabled) { ensure(); start(); } else stop(); return enabled; }, stop, place: () => sfx(360, 0.15, "triangle", 0.12), move: () => sfx(460, 0.11, "sine", 0.1), capture: () => { sfx(180, 0.18, "sawtooth", 0.14); setTimeout(() => sfx(110, 0.24, "square", 0.1), 70); }, death: () => { sfx(220, 0.24, "sawtooth", 0.12); setTimeout(() => sfx(98, 0.3, "triangle", 0.12), 90); }, error: () => sfx(140, 0.15, "square", 0.08) };
     })();
 
     const VC_COLORS = ["#000000","#ffffff","#ffeb3b","#ef4444","#3b82f6","#22c55e","#a855f7","#f97316","#ec4899","#64748b","#78350f","#06b6d4"];
     let edTool = "brush", edColor = "#000000", edSize = 8, edPixel = false, edDrawing = false, edStart = null, edSnapshot = null, edReady = false;
-    const bigCanvas = document.getElementById("vcBigCanvas"), bigCtx = bigCanvas.getContext("2d");
-    const miniCanvas = document.getElementById("vcMiniCanvas"), miniCtx = miniCanvas.getContext("2d");
+    const bigCanvas = document.getElementById("vcBigCanvas"), bigCtx = bigCanvas.getContext("2d"), miniCanvas = document.getElementById("vcMiniCanvas"), miniCtx = miniCanvas.getContext("2d");
     function applyCanvasSmooth() { const s = !edPixel; bigCtx.imageSmoothingEnabled = s; miniCtx.imageSmoothingEnabled = s; bigCtx.lineCap = "round"; bigCtx.lineJoin = "round"; }
     function syncMiniFromBig() { miniCtx.clearRect(0, 0, miniCanvas.width, miniCanvas.height); miniCtx.imageSmoothingEnabled = !edPixel; miniCtx.drawImage(bigCanvas, 0, 0, miniCanvas.width, miniCanvas.height); }
     function hexToRgba(hex) { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255, 255]; }
-    function floodFill(ctx, sx, sy, fillHex) {
-      const w = ctx.canvas.width, h = ctx.canvas.height, img = ctx.getImageData(0, 0, w, h), d = img.data;
-      sx = Math.max(0, Math.min(w - 1, Math.floor(sx))); sy = Math.max(0, Math.min(h - 1, Math.floor(sy)));
-      const i0 = (sy * w + sx) * 4, tr = d[i0], tg = d[i0+1], tb = d[i0+2], ta = d[i0+3], [fr, fg, fb, fa] = hexToRgba(fillHex);
-      if (tr === fr && tg === fg && tb === fb && ta === fa) return;
-      const stack = [[sx, sy]], seen = new Uint8Array(w * h);
-      while (stack.length) { const [x, y] = stack.pop(), idx = y * w + x; if (x < 0 || x >= w || y < 0 || y >= h || seen[idx]) continue; seen[idx] = 1; const p = idx * 4; if (d[p] !== tr || d[p+1] !== tg || d[p+2] !== tb || d[p+3] !== ta) continue; d[p] = fr; d[p+1] = fg; d[p+2] = fb; d[p+3] = fa; stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]); }
-      ctx.putImageData(img, 0, 0);
-    }
+    function floodFill(ctx, sx, sy, fillHex) { const w = ctx.canvas.width, h = ctx.canvas.height, img = ctx.getImageData(0, 0, w, h), d = img.data; sx = Math.max(0, Math.min(w - 1, Math.floor(sx))); sy = Math.max(0, Math.min(h - 1, Math.floor(sy))); const i0 = (sy * w + sx) * 4, tr = d[i0], tg = d[i0+1], tb = d[i0+2], ta = d[i0+3], [fr, fg, fb, fa] = hexToRgba(fillHex); if (tr === fr && tg === fg && tb === fb && ta === fa) return; const stack = [[sx, sy]], seen = new Uint8Array(w * h); while (stack.length) { const [x, y] = stack.pop(), idx = y * w + x; if (x < 0 || x >= w || y < 0 || y >= h || seen[idx]) continue; seen[idx] = 1; const p = idx * 4; if (d[p] !== tr || d[p+1] !== tg || d[p+2] !== tb || d[p+3] !== ta) continue; d[p] = fr; d[p+1] = fg; d[p+2] = fb; d[p+3] = fa; stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]); } ctx.putImageData(img, 0, 0); }
     function snapCoord(e) { const r = bigCanvas.getBoundingClientRect(); let x = (e.clientX - r.left) * (bigCanvas.width / r.width), y = (e.clientY - r.top) * (bigCanvas.height / r.height); if (edPixel) { const g = 16; x = Math.floor(x / g) * g + g / 2; y = Math.floor(y / g) * g + g / 2; } return { x, y }; }
     function drawSegment(ctx, a, b) { ctx.save(); ctx.strokeStyle = edTool === "eraser" ? "#ffffff" : edColor; ctx.lineWidth = edPixel ? 16 : edSize; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore(); }
     function setupVcEditor() {
@@ -1262,27 +1188,12 @@
     }
 
     function getSavedPieces() { const local = JSON.parse(safeStorage.get("c14_vc_saved_pieces") || "[]"); return Array.isArray(local) ? local : []; }
-    async function savePiecePreset(preset) {
-      const list = [preset, ...getSavedPieces().filter(x => x.name !== preset.name)].slice(0, 12);
-      safeStorage.set("c14_vc_saved_pieces", JSON.stringify(list));
-      if (myDocId) { try { await setDoc(doc(db, "users", myDocId), { vcSavedPieces: list }, { merge: true }); } catch (_) {} }
-      renderSavedPieces();
-    }
+    async function savePiecePreset(preset) { const list = [preset, ...getSavedPieces().filter(x => x.name !== preset.name)].slice(0, 12); safeStorage.set("c14_vc_saved_pieces", JSON.stringify(list)); if (myDocId) { try { await setDoc(doc(db, "users", myDocId), { vcSavedPieces: list }, { merge: true }); } catch (_) {} } renderSavedPieces(); }
     function renderSavedPieces() {
-      const grid = document.getElementById("vcSavedPiecesGrid"); if (!grid) return;
-      const list = getSavedPieces(), isKing = !vc?.hasKing?.[vc?.mySide || "w"];
+      const grid = document.getElementById("vcSavedPiecesGrid"); if (!grid) return; const list = getSavedPieces(), isKing = !vc?.hasKing?.[vc?.mySide || "w"];
       if (!list.length) { grid.innerHTML = `<div style="font-size:12px;opacity:0.75;">Nessun pezzo salvato ancora.</div>`; return; }
-      grid.innerHTML = list.map((p, idx) => `<div class="vc-saved-card"><div style="display:flex;align-items:center;gap:6px;">${p.drawing ? `<img src="${p.drawing}" alt="">` : `<span>♟</span>`}<b>${p.name}</b></div><div style="opacity:0.8;">${(p.abilities || []).length} abilità</div><button type="button" class="vc-ghost-btn" data-use="${idx}" style="padding:5px 7px;font-size:11px;">${isKing ? "Usa come Re" : "Evoca subito"}</button></div>`).join("");
-      grid.querySelectorAll("[data-use]").forEach(btn => {
-        btn.onclick = () => {
-          const tpl = list[Number(btn.dataset.use)]; if (!tpl) return;
-          const abs = isKing ? (tpl.abilities || []).filter(id => VC_ABILITIES.find(a => a.id === id)?.kingOk) : (tpl.abilities || []);
-          const bal = calcVcBal(new Set(abs)), chainCd = isKing ? 6 : Math.max(1, 6 + Math.max(0, -bal));
-          vcPendingPiece = { name: isKing ? `Re ${tpl.name.replace(/^Re\s+/i, "")}` : tpl.name, isKing, abilities: abs, drawing: tpl.drawing || null, turnsAlive: 0 };
-          vc.createCooldown[vc.mySide] = chainCd; document.getElementById("vcForgeModal").classList.remove("open");
-          vcBanner(`Evocato salvato "${vcPendingPiece.name}" (catena: ${chainCd} turni). Posizionalo nelle 2 righe verdi.`); renderVc();
-        };
-      });
+      grid.innerHTML = list.map((p, idx) => `<div class="vc-saved-card"><div style="display:flex;align-items:center;gap:6px;">${p.drawing ? `<img src="${p.drawing}" alt="">` : `<span>♟</span>`}<b>${escapeHtml(p.name)}</b></div><div style="opacity:0.8;">${(p.abilities || []).length} abilità</div><button type="button" class="vc-ghost-btn" data-use="${idx}" style="padding:5px 7px;font-size:11px;">${isKing ? "Usa come Re" : "Evoca subito"}</button></div>`).join("");
+      grid.querySelectorAll("[data-use]").forEach(btn => { btn.onclick = () => { const tpl = list[Number(btn.dataset.use)]; if (!tpl) return; const abs = isKing ? (tpl.abilities || []).filter(id => VC_ABILITIES.find(a => a.id === id)?.kingOk) : (tpl.abilities || []); const bal = calcVcBal(new Set(abs)), chainCd = isKing ? 6 : Math.max(1, 6 + Math.max(0, -bal)); vcPendingPiece = { name: isKing ? `Re ${tpl.name.replace(/^Re\s+/i, "")}` : tpl.name, isKing, abilities: abs, drawing: tpl.drawing || null, turnsAlive: 0 }; vc.createCooldown[vc.mySide] = chainCd; document.getElementById("vcForgeModal").classList.remove("open"); vcBanner(`Evocato salvato "${vcPendingPiece.name}" (catena: ${chainCd} turni). Posizionalo nelle 2 righe verdi.`); renderVc(); }; });
     }
 
     let vc = null, vcSelectedAb = new Set(), vcSelectedBoardSq = null, vcPendingPiece = null, vcExtraTurnFor = null, vcForbiddenPieceId = null, vcPromoTarget = null;
@@ -1291,11 +1202,7 @@
     const calcVcBal = set => [...set].reduce((s, id) => s + (VC_ABILITIES.find(a => a.id === id)?.delta || 0), 0);
     const vcBanner = txt => { const el = document.getElementById("vcBanner"); if (el) el.textContent = txt; };
 
-    function initVcState(mode, roomId = null, mySide = "w", opponentId = null) {
-      vc = { mode, roomId, opponentId, mySide, turn: "w", board: Array.from({ length: 8 }, () => Array(8).fill(null)), hasKing: { w: false, b: false }, createCooldown: { w: 0, b: 0 }, rosterHistory: [], gameOver: false, winner: null };
-      vcSelectedAb.clear(); vcSelectedBoardSq = null; vcPendingPiece = null; vcExtraTurnFor = null; vcForbiddenPieceId = null; vcPromoTarget = null; vcRewarded = false;
-      vcBanner("vedi questa scacchiera è vuota. toccherà a te riempirla. Crea il tuo Re."); renderVc();
-    }
+    function initVcState(mode, roomId = null, mySide = "w", opponentId = null) { vc = { mode, roomId, opponentId, mySide, turn: "w", board: Array.from({ length: 8 }, () => Array(8).fill(null)), hasKing: { w: false, b: false }, createCooldown: { w: 0, b: 0 }, rosterHistory: [], gameOver: false, winner: null }; vcSelectedAb.clear(); vcSelectedBoardSq = null; vcPendingPiece = null; vcExtraTurnFor = null; vcForbiddenPieceId = null; vcPromoTarget = null; vcRewarded = false; vcBanner("vedi questa scacchiera è vuota. toccherà a te riempirla. Crea il tuo Re."); renderVc(); }
     function renderVcAbilities() {
       const isKing = !vc.hasKing[vc.mySide], bal = calcVcBal(vcSelectedAb), chainCd = isKing ? 6 : Math.max(1, 6 + Math.max(0, -bal));
       document.getElementById("vcForgeTitle").textContent = isKing ? "Forgia il tuo Re" : "Forgia una nuova creatura";
@@ -1303,38 +1210,12 @@
       document.getElementById("vcCooldownPreview").textContent = `Cooldown catena dopo la creazione: ${chainCd} turni`;
       const box = document.getElementById("vcAbilitiesBox");
       box.innerHTML = VC_ABILITIES.map(a => `<button type="button" class="vc-ab-btn ${vcSelectedAb.has(a.id) ? "active" : ""}" data-ab="${a.id}">${a.label}${isKing && !a.kingOk ? " · [NO RE]" : ""}</button>`).join("");
-      box.querySelectorAll("[data-ab]").forEach(btn => {
-        btn.onclick = () => {
-          const id = btn.dataset.ab, def = VC_ABILITIES.find(x => x.id === id);
-          if (isKing && !def.kingOk) { SeriousMusic.error(); vcBanner("Non si può mettere sul Re! Questa abilità è vietata sul Re."); return; }
-          if (vcSelectedAb.has(id)) vcSelectedAb.delete(id);
-          else { if (id === "parity" && calcVcBal(vcSelectedAb) > -2) { SeriousMusic.error(); vcBanner("Parità richiede almeno -2 di bilancio abilità."); return; } if (id === "betrayal" && calcVcBal(vcSelectedAb) > -3) { SeriousMusic.error(); vcBanner("Tradimento richiede almeno -3 di bilancio abilità."); return; } vcSelectedAb.add(id); }
-          renderVcAbilities();
-        };
-      });
+      box.querySelectorAll("[data-ab]").forEach(btn => { btn.onclick = () => { const id = btn.dataset.ab, def = VC_ABILITIES.find(x => x.id === id); if (isKing && !def.kingOk) { SeriousMusic.error(); vcBanner("Non si può mettere sul Re! Questa abilità è vietata sul Re."); return; } if (vcSelectedAb.has(id)) vcSelectedAb.delete(id); else { if (id === "parity" && calcVcBal(vcSelectedAb) > -2) { SeriousMusic.error(); vcBanner("Parità richiede almeno -2 di bilancio abilità."); return; } if (id === "betrayal" && calcVcBal(vcSelectedAb) > -3) { SeriousMusic.error(); vcBanner("Tradimento richiede almeno -3 di bilancio abilità."); return; } vcSelectedAb.add(id); } renderVcAbilities(); }; });
       renderSavedPieces();
     }
-    function openPromoModal(r, c) {
-      const piece = vc.board[r][c]; if (!piece || piece.isKing) return;
-      vcPromoTarget = [r, c];
-      const owned = new Set(piece.abilities || []);
-      const avail = VC_ABILITIES.filter(a => a.kingOk || !owned.has(a.id));
-      document.getElementById("vcPromoTitle").textContent = `Promozione di "${piece.name}"! Scegli un'abilità gratis`;
-      const box = document.getElementById("vcPromoAbilitiesBox");
-      box.innerHTML = avail.map(a => `<button type="button" class="vc-ab-btn" data-pab="${a.id}">${a.label.replace(/\s*\([^)]*\)/, "")}</button>`).join("");
-      box.querySelectorAll("[data-pab]").forEach(btn => {
-        btn.onclick = () => {
-          if (!vcPromoTarget) return;
-          const [pr, pc] = vcPromoTarget, p = vc.board[pr][pc];
-          if (p) { p.abilities = Array.from(new Set([...(p.abilities || []), btn.dataset.pab])); p.turnsAlive = 0; const def = VC_ABILITIES.find(x => x.id === btn.dataset.pab); vcBanner(`${p.name} ha ottenuto "${def?.label || btn.dataset.pab}" gratis!`); }
-          vcPromoTarget = null; document.getElementById("vcPromoModal").classList.remove("open"); renderVc(); syncVcOnline();
-        };
-      });
-      document.getElementById("vcPromoModal").classList.add("open");
-    }
+    function openPromoModal(r, c) { const piece = vc.board[r][c]; if (!piece || piece.isKing) return; vcPromoTarget = [r, c]; const owned = new Set(piece.abilities || []), avail = VC_ABILITIES.filter(a => a.kingOk || !owned.has(a.id)); document.getElementById("vcPromoTitle").textContent = `Promozione di "${piece.name}"! Scegli un'abilità gratis`; const box = document.getElementById("vcPromoAbilitiesBox"); box.innerHTML = avail.map(a => `<button type="button" class="vc-ab-btn" data-pab="${a.id}">${a.label.replace(/\s*\([^)]*\)/, "")}</button>`).join(""); box.querySelectorAll("[data-pab]").forEach(btn => { btn.onclick = () => { if (!vcPromoTarget) return; const [pr, pc] = vcPromoTarget, p = vc.board[pr][pc]; if (p) { p.abilities = Array.from(new Set([...(p.abilities || []), btn.dataset.pab])); p.turnsAlive = 0; const def = VC_ABILITIES.find(x => x.id === btn.dataset.pab); vcBanner(`${p.name} ha ottenuto "${def?.label || btn.dataset.pab}" gratis!`); } vcPromoTarget = null; document.getElementById("vcPromoModal").classList.remove("open"); renderVc(); syncVcOnline(); }; }); document.getElementById("vcPromoModal").classList.add("open"); }
     function getVcLegalMoves(board, r, c, side) {
-      const p = board[r][c]; if (!p || p.owner !== side) return [];
-      const ab = new Set(p.abilities || []), moves = [], dir = side === "w" ? -1 : 1;
+      const p = board[r][c]; if (!p || p.owner !== side) return []; const ab = new Set(p.abilities || []), moves = [], dir = side === "w" ? -1 : 1;
       const push = (nr, nc) => { if (nr < 0 || nr >= 8 || nc < 0 || nc >= 8) return false; const t = board[nr][nc]; if (!t) { moves.push([nr, nc]); return true; } if (t.owner !== side) moves.push([nr, nc]); return false; };
       if (p.isKing) { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) push(r + dr, c + dc); } else push(r + dir, c);
       if (ab.has("knight")) for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) push(r + dr, c + dc);
@@ -1345,27 +1226,9 @@
       if (board.flat().some(x => x && x.owner === opp && (x.abilities || []).includes("importance"))) { const imp = moves.filter(([nr, nc]) => board[nr][nc] && (board[nr][nc].abilities || []).includes("importance")); if (imp.length) return imp; }
       return moves;
     }
-    function animateVcFly(piece, fromRect, toRect, cb) {
-      const fly = document.createElement("div"); fly.className = "vc-fly-piece"; fly.style.left = fromRect.left + "px"; fly.style.top = fromRect.top + "px";
-      fly.innerHTML = piece.drawing ? `<img src="${piece.drawing}" alt="">` : `<span style="font-size:44px;">${piece.isKing ? "♚" : "♟"}</span>`;
-      document.body.appendChild(fly); requestAnimationFrame(() => { fly.style.transform = `translate(${toRect.left - fromRect.left}px, ${toRect.top - fromRect.top}px)`; });
-      setTimeout(() => { fly.remove(); cb?.(); }, 250);
-    }
-    function handleVcDeath(piece, killer, killerPos, deadPos) {
-      const ab = new Set(piece.abilities || []); SeriousMusic.death();
-      if (piece.isKing) { vc.gameOver = true; vc.winner = piece.owner === "w" ? "b" : "w"; vcBanner(piece.owner === vc.mySide ? "Il tuo Re è caduto. Ho vinto io." : "Hai abbattuto il Re nemico. Bella partita."); return; }
-      if (ab.has("reproductive")) { vc.board[deadPos[0]][deadPos[1]] = { ...piece, turnsAlive: 0 }; return; }
-      if (ab.has("betrayal") && killer) { killer.owner = piece.owner; vc.board[deadPos[0]][deadPos[1]] = killer; if (killerPos) vc.board[killerPos[0]][killerPos[1]] = null; return; }
-      if (ab.has("revenge") && killerPos) { const k = vc.board[killerPos[0]][killerPos[1]]; if (k && !k.isKing) vc.board[killerPos[0]][killerPos[1]] = null; }
-      if (ab.has("voodoo")) { vcExtraTurnFor = piece.owner; vcBanner(`Voodoo! ${piece.name} costringe l'avversario a subire un'altra mossa.`); }
-    }
-    function advanceVcTurn(side, movedId = null) {
-      if (vc.gameOver) return;
-      if (vc.createCooldown.w > 0) vc.createCooldown.w--; if (vc.createCooldown.b > 0) vc.createCooldown.b--;
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = vc.board[r][c]; if (p && p.owner === side && !p.isKing && (p.abilities || []).includes("promotion")) p.turnsAlive = (p.turnsAlive || 0) + 1; }
-      if (vcExtraTurnFor === side) { vcExtraTurnFor = null; vcForbiddenPieceId = movedId; vc.turn = side; } else { vcForbiddenPieceId = null; vc.turn = side === "w" ? "b" : "w"; }
-      if (vc.mode === "hacker" && vc.turn === vc.mySide && vc.createCooldown[vc.mySide] > 0) vcBanner(`Prossimo pezzo tra ${vc.createCooldown[vc.mySide]} ${vc.createCooldown[vc.mySide] === 1 ? "turno" : "turni"}.`);
-    }
+    function animateVcFly(piece, fromRect, toRect, cb) { const fly = document.createElement("div"); fly.className = "vc-fly-piece"; fly.style.left = fromRect.left + "px"; fly.style.top = fromRect.top + "px"; fly.innerHTML = piece.drawing ? `<img src="${piece.drawing}" alt="">` : `<span style="font-size:44px;">${piece.isKing ? "♚" : "♟"}</span>`; document.body.appendChild(fly); requestAnimationFrame(() => { fly.style.transform = `translate(${toRect.left - fromRect.left}px, ${toRect.top - fromRect.top}px)`; }); setTimeout(() => { fly.remove(); cb?.(); }, 250); }
+    function handleVcDeath(piece, killer, killerPos, deadPos) { const ab = new Set(piece.abilities || []); SeriousMusic.death(); if (piece.isKing) { vc.gameOver = true; vc.winner = piece.owner === "w" ? "b" : "w"; vcBanner(piece.owner === vc.mySide ? "Il tuo Re è caduto. Ho vinto io." : "Hai abbattuto il Re nemico. Bella partita."); return; } if (ab.has("reproductive")) { vc.board[deadPos[0]][deadPos[1]] = { ...piece, turnsAlive: 0 }; return; } if (ab.has("betrayal") && killer) { killer.owner = piece.owner; vc.board[deadPos[0]][deadPos[1]] = killer; if (killerPos) vc.board[killerPos[0]][killerPos[1]] = null; return; } if (ab.has("revenge") && killerPos) { const k = vc.board[killerPos[0]][killerPos[1]]; if (k && !k.isKing) vc.board[killerPos[0]][killerPos[1]] = null; } if (ab.has("voodoo")) { vcExtraTurnFor = piece.owner; vcBanner(`Voodoo! ${piece.name} costringe l'avversario a subire un'altra mossa.`); } }
+    function advanceVcTurn(side, movedId = null) { if (vc.gameOver) return; if (vc.createCooldown.w > 0) vc.createCooldown.w--; if (vc.createCooldown.b > 0) vc.createCooldown.b--; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = vc.board[r][c]; if (p && p.owner === side && !p.isKing && (p.abilities || []).includes("promotion")) p.turnsAlive = (p.turnsAlive || 0) + 1; } if (vcExtraTurnFor === side) { vcExtraTurnFor = null; vcForbiddenPieceId = movedId; vc.turn = side; } else { vcForbiddenPieceId = null; vc.turn = side === "w" ? "b" : "w"; } if (vc.mode === "hacker" && vc.turn === vc.mySide && vc.createCooldown[vc.mySide] > 0) vcBanner(`Prossimo pezzo tra ${vc.createCooldown[vc.mySide]} ${vc.createCooldown[vc.mySide] === 1 ? "turno" : "turni"}.`); }
     function executeVcMove(fr, fc, tr, tc, side) {
       const attacker = vc.board[fr][fc]; if (!attacker || attacker.owner !== side) return; if (vcForbiddenPieceId && attacker.id === vcForbiddenPieceId) return;
       const target = vc.board[tr][tc], boardEl = document.getElementById("vcBoard"), fromSq = boardEl.children[fr * 8 + fc], toSq = boardEl.children[tr * 8 + tc];
@@ -1373,11 +1236,8 @@
         vc.board[fr][fc] = null;
         if (target && target.owner !== side) {
           const tAb = new Set(target.abilities || []), aAb = new Set(attacker.abilities || []); SeriousMusic.capture();
-          if (aAb.has("gamble") || tAb.has("gamble")) {
-            const attackerWins = Math.random() < 0.5;
-            if (attackerWins) { vc.board[tr][tc] = attacker; handleVcDeath(target, attacker, [tr, tc], [tr, tc]); vcBanner(`Gioco d'azzardo: 50/50 vinto! ${attacker.name} ha eliminato ${target.name}.`); }
-            else { vc.board[tr][tc] = target; handleVcDeath(attacker, target, [tr, tc], [tr, tc]); vcBanner(`Gioco d'azzardo: 50/50 perso! ${attacker.name} è caduto contro ${target.name}.`); }
-          } else if (tAb.has("sacrifice")) { vc.board[fr][fc] = attacker; vcBanner(`${target.name} è un Sacrificio: non può essere ucciso!`); }
+          if (aAb.has("gamble") || tAb.has("gamble")) { const attackerWins = Math.random() < 0.5; if (attackerWins) { vc.board[tr][tc] = attacker; handleVcDeath(target, attacker, [tr, tc], [tr, tc]); vcBanner(`Gioco d'azzardo: 50/50 vinto! ${attacker.name} ha eliminato ${target.name}.`); } else { vc.board[tr][tc] = target; handleVcDeath(attacker, target, [tr, tc], [tr, tc]); vcBanner(`Gioco d'azzardo: 50/50 perso! ${attacker.name} è caduto contro ${target.name}.`); } }
+          else if (tAb.has("sacrifice")) { vc.board[fr][fc] = attacker; vcBanner(`${target.name} è un Sacrificio: non può essere ucciso!`); }
           else { vc.board[tr][tc] = attacker; handleVcDeath(target, attacker, [tr, tc], [tr, tc]); if (aAb.has("sacrifice")) { vc.board[tr][tc] = null; handleVcDeath(attacker, null, null, [tr, tc]); } }
         } else { vc.board[tr][tc] = attacker; SeriousMusic.move(); }
         advanceVcTurn(side, attacker.id); renderVc(); syncVcOnline();
@@ -1387,47 +1247,27 @@
     }
     function vcPiecePower(p) { if (!p) return 0; if (p.isKing) return 10000; const ab = p.abilities || []; return 35 + ab.length * 22 + (ab.includes("unlim") ? 28 : 0) + (ab.includes("diag") ? 14 : 0) + (ab.includes("horiz") ? 14 : 0) + (ab.includes("knight") ? 16 : 0) + (ab.includes("reproductive") ? 26 : 0) + (ab.includes("betrayal") ? 30 : 0) + (ab.includes("sacrifice") ? 34 : 0) + (ab.includes("voodoo") ? 28 : 0) + (ab.includes("promotion") ? 24 : 0); }
     function isVcThreatened(board, r, c, bySide) { for (let rr = 0; rr < 8; rr++) for (let cc = 0; cc < 8; cc++) { const p = board[rr][cc]; if (p && p.owner === bySide && getVcLegalMoves(board, rr, cc, bySide).some(([mr, mc]) => mr === r && mc === c)) return true; } return false; }
-
     function hackerVcTurn() {
       if (!vc || vc.mode !== "hacker" || vc.gameOver || vc.turn !== "b") return;
       const enemyNonKings = vc.rosterHistory.filter(p => !p.isKing);
       if (!vc.hasKing.b) { const startCol = Math.floor(Math.random() * 4) + 2; vc.board[0][startCol] = { id: vUid(), owner: "b", isKing: true, name: "Re Hacker", abilities: ["diag", "horiz"], drawing: null, turnsAlive: 0 }; vc.hasKing.b = true; vc.createCooldown.b = 6; SeriousMusic.place(); vc.turn = "w"; vcBanner("Il mio Re è in campo. Non userò mai il tuo Re."); renderVc(); return; }
       let best = null, bestScore = -Infinity;
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        const p = vc.board[r][c]; if (!p || p.owner !== "b") continue;
-        for (const [tr, tc] of getVcLegalMoves(vc.board, r, c, "b")) {
-          const t = vc.board[tr][tc]; let s = (tr - r) * 8 + (3.5 - Math.abs(3.5 - tc)) * 4;
-          if (t) { if (t.isKing) s = 999999; else { const tAb = new Set(t.abilities || []); s += tAb.has("sacrifice") ? -140 : vcPiecePower(t) * 2.8; if (tAb.has("gamble") || (p.abilities || []).includes("gamble")) s -= 25; if (tAb.has("revenge") && !p.isKing) s -= vcPiecePower(p) * 1.4; if (tAb.has("betrayal")) s -= vcPiecePower(p) * 3.0; } }
-          const sim = vc.board.map(row => row.slice()); sim[tr][tc] = p; sim[r][c] = null;
-          if (isVcThreatened(sim, tr, tc, "w")) s -= p.isKing ? 9000 : vcPiecePower(p) * 1.35;
-          if (isVcThreatened(vc.board, r, c, "w") && !p.isKing) s += vcPiecePower(p) * 0.7;
-          if (s > bestScore) { bestScore = s; best = { fr: r, fc: c, tr, tc }; }
-        }
-      }
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = vc.board[r][c]; if (!p || p.owner !== "b") continue; for (const [tr, tc] of getVcLegalMoves(vc.board, r, c, "b")) { const t = vc.board[tr][tc]; let s = (tr - r) * 8 + (3.5 - Math.abs(3.5 - tc)) * 4; if (t) { if (t.isKing) s = 999999; else { const tAb = new Set(t.abilities || []); s += tAb.has("sacrifice") ? -140 : vcPiecePower(t) * 2.8; if (tAb.has("gamble") || (p.abilities || []).includes("gamble")) s -= 25; if (tAb.has("revenge") && !p.isKing) s -= vcPiecePower(p) * 1.4; if (tAb.has("betrayal")) s -= vcPiecePower(p) * 3.0; } } const sim = vc.board.map(row => row.slice()); sim[tr][tc] = p; sim[r][c] = null; if (isVcThreatened(sim, tr, tc, "w")) s -= p.isKing ? 9000 : vcPiecePower(p) * 1.35; if (isVcThreatened(vc.board, r, c, "w") && !p.isKing) s += vcPiecePower(p) * 0.7; if (s > bestScore) { bestScore = s; best = { fr: r, fc: c, tr, tc }; } } }
       if (vc.createCooldown.b <= 0 && (!best || bestScore < 95)) {
         const pool = enemyNonKings.length ? [...enemyNonKings].sort((a, b) => vcPiecePower(b) - vcPiecePower(a)) : [{ name: "Spettro L", abilities: ["knight", "diag"] }, { name: "Falce", abilities: ["horiz", "unlim"] }];
         const tpl = pool[0], empties = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 8; c++) if (!vc.board[r][c]) empties.push([r, c]);
-        if (empties.length) {
-          const [pr, pc] = empties[Math.floor(Math.random() * empties.length)];
-          vc.board[pr][pc] = { id: vUid(), owner: "b", isKing: false, name: tpl.name || "Ombra", abilities: [...(tpl.abilities || [])], drawing: null, turnsAlive: 0 };
-          vc.createCooldown.b = Math.max(1, 6 + Math.max(0, -calcVcBal(new Set(tpl.abilities || []))));
-          SeriousMusic.place(); vcBanner(`Ho evocato "${vc.board[pr][pc].name}". Prossima mia evocazione tra ${vc.createCooldown.b} turni.`); advanceVcTurn("b"); renderVc(); return;
-        }
+        if (empties.length) { const [pr, pc] = empties[Math.floor(Math.random() * empties.length)]; vc.board[pr][pc] = { id: vUid(), owner: "b", isKing: false, name: tpl.name || "Ombra", abilities: [...(tpl.abilities || [])], drawing: null, turnsAlive: 0 }; vc.createCooldown.b = Math.max(1, 6 + Math.max(0, -calcVcBal(new Set(tpl.abilities || [])))); SeriousMusic.place(); vcBanner(`Ho evocato "${vc.board[pr][pc].name}". Prossima mia evocazione tra ${vc.createCooldown.b} turni.`); advanceVcTurn("b"); renderVc(); return; }
       }
       if (best) executeVcMove(best.fr, best.fc, best.tr, best.tc, "b"); else { advanceVcTurn("b"); renderVc(); }
     }
-
     function renderVc() {
-      if (!vc) return;
-      const boardEl = document.getElementById("vcBoard"), validSet = new Set();
+      if (!vc) return; const boardEl = document.getElementById("vcBoard"), validSet = new Set();
       if (vcSelectedBoardSq) for (const [mr, mc] of getVcLegalMoves(vc.board, vcSelectedBoardSq[0], vcSelectedBoardSq[1], vc.mySide)) validSet.add(mr + "," + mc);
       boardEl.innerHTML = "";
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        const sq = document.createElement("div"), p = vc.board[r][c], isSel = vcSelectedBoardSq && vcSelectedBoardSq[0] === r && vcSelectedBoardSq[1] === c;
-        const isPlaceZone = vcPendingPiece && (vc.mySide === "w" ? r >= 6 : r <= 1) && !p;
-        const promoReady = p && p.owner === vc.mySide && !p.isKing && (p.abilities || []).includes("promotion") && (p.turnsAlive || 0) >= 5;
+        const sq = document.createElement("div"), p = vc.board[r][c], isSel = vcSelectedBoardSq && vcSelectedBoardSq[0] === r && vcSelectedBoardSq[1] === c, isPlaceZone = vcPendingPiece && (vc.mySide === "w" ? r >= 6 : r <= 1) && !p, promoReady = p && p.owner === vc.mySide && !p.isKing && (p.abilities || []).includes("promotion") && (p.turnsAlive || 0) >= 5;
         sq.className = `vc-sq ${(r + c) % 2 === 0 ? "light" : "dark"}` + (isSel ? " selected" : "") + (promoReady ? " promo-ready" : "") + (validSet.has(r + "," + c) ? " valid-target" : "") + (isPlaceZone ? " place-zone" : "") + (p && p.owner !== vc.mySide && p.isKing ? " enemy-king" : "");
-        if (p) sq.innerHTML = (p.drawing ? `<img class="vc-piece-img" src="${p.drawing}" alt="">` : `<span>${p.isKing ? "♚" : "♟"}</span>`) + `<span class="vc-piece-tag">${p.name}${promoReady ? " ★" : ""}</span>`;
+        if (p) sq.innerHTML = (p.drawing ? `<img class="vc-piece-img" src="${p.drawing}" alt="">` : `<span>${p.isKing ? "♚" : "♟"}</span>`) + `<span class="vc-piece-tag">${escapeHtml(p.name)}${promoReady ? " ★" : ""}</span>`;
         sq.onclick = () => onVcSquareClick(r, c); boardEl.appendChild(sq);
       }
       document.getElementById("vcStatusBadge").textContent = vc.gameOver ? (vc.winner === vc.mySide ? "VITTORIA" : "SCONFITTA") : `Turno: ${vc.turn === vc.mySide ? "TU" : "AVVERSARIO"}`;
@@ -1435,10 +1275,7 @@
       if (vcPendingPiece) { openBtn.textContent = `Posiziona "${vcPendingPiece.name}" nelle 2 righe verdi`; openBtn.disabled = true; cdPill.style.display = "none"; }
       else if (vc.createCooldown[vc.mySide] > 0) { openBtn.textContent = "Evocazione in ricarica"; openBtn.disabled = true; cdPill.style.display = "inline-block"; cdPill.textContent = `Prossimo pezzo tra: ${vc.createCooldown[vc.mySide]} ${vc.createCooldown[vc.mySide] === 1 ? "turno" : "turni"}`; }
       else { openBtn.textContent = isKing ? "Crea il tuo Re" : "Crea nuovo pezzo"; openBtn.disabled = vc.turn !== vc.mySide || vc.gameOver; cdPill.style.display = "none"; }
-      if (vc.gameOver && vc.winner === vc.mySide && !vcRewarded) {
-        vcRewarded = true; completeMissionAndRefresh("win_little_vision");
-        if (vc.mode === "online") awardPcReward(100_000, "Vittoria Void Chess Online");
-      }
+      if (vc.gameOver && vc.winner === vc.mySide && !vcRewarded) { vcRewarded = true; completeMissionAndRefresh("win_little_vision"); if (vc.mode === "online") awardPcReward(100_000, "Vittoria Void Chess Online"); }
     }
     function onVcSquareClick(r, c) {
       SeriousMusic.unlock(); if (!vc || vc.gameOver || vc.turn !== vc.mySide) return;
@@ -1452,20 +1289,13 @@
     function listenVcRoom(roomId, opponentId) {
       if (vcMatchUnsub) vcMatchUnsub(); if (vcChatUnsub) vcChatUnsub();
       vcMatchUnsub = onSnapshot(doc(db, "visionMatches", roomId), snap => { if (!snap.exists() || !vc || vc.mode !== "online") return; const d = snap.data(); if (!d.voidStateJson) return; const rem = JSON.parse(d.voidStateJson); vc.board = rem.board; vc.turn = rem.turn; vc.hasKing = rem.hasKing; vc.createCooldown = rem.createCooldown; vc.gameOver = rem.gameOver; vc.winner = rem.winner; renderVc(); });
-      // Usa la STESSA chat del sito (chats/{chatId}/messages)!
       vcSharedChatId = opponentId ? getChatId(myDocId, opponentId) : roomId;
       const bar = document.getElementById("vcStickerBar");
       bar.innerHTML = CHAT_STICKERS.map(st => `<button type="button" class="sticker-chip" data-vcst="${st.id}">${st.svg}<span>${st.label}</span></button>`).join("");
       bar.querySelectorAll("[data-vcst]").forEach(b => { b.onclick = () => addDoc(collection(db, "chats", vcSharedChatId, "messages"), { from: myDocId, senderName: window.myUserName || "Player", stickerId: b.dataset.vcst, createdAt: Date.now() }); });
       vcChatUnsub = onSnapshot(query(collection(db, "chats", vcSharedChatId, "messages"), orderBy("createdAt", "asc")), snap => {
         const box = document.getElementById("vcChatMsgs"); if (!box) return;
-        box.innerHTML = snap.docs.map(d => {
-          const m = d.data();
-          const u = cachedUsers.find(x => x.id === m.from);
-          const who = m.from === myDocId ? "Tu" : (m.senderName || u?.username || "Avversario");
-          const body = m.stickerId ? renderStickerHtml(m.stickerId) : m.imageData ? `<img src="${m.imageData}" style="max-width:120px;border-radius:6px;">` : (m.text || "");
-          return `<div><b>${who}:</b> ${body}</div>`;
-        }).join("");
+        box.innerHTML = snap.docs.map(d => { const m = d.data(), u = cachedUsers.find(x => x.id === m.from), who = m.from === myDocId ? "Tu" : (m.senderName || u?.username || "Avversario"), body = m.stickerId ? renderStickerHtml(m.stickerId) : m.imageData ? `<img src="${m.imageData}" style="max-width:120px;border-radius:6px;">` : linkifyText(m.text || ""); return `<div><b>${escapeHtml(who)}:</b> ${body}</div>`; }).join("");
         box.scrollTop = box.scrollHeight;
       });
     }
@@ -1475,13 +1305,7 @@
     document.getElementById("vcOpenForgeBtn").onclick = () => { SeriousMusic.unlock(); if (!vc || vc.turn !== vc.mySide || vc.createCooldown[vc.mySide] > 0 || vcPendingPiece || vc.gameOver) return; renderVcAbilities(); document.getElementById("vcForgeModal").classList.add("open"); };
     document.getElementById("vcCancelForgeBtn").onclick = () => document.getElementById("vcForgeModal").classList.remove("open");
     document.getElementById("vcSavePresetBtn").onclick = async () => { const raw = (document.getElementById("vcPieceName").value || "Creatura").trim(); await savePiecePreset({ name: raw, abilities: [...vcSelectedAb], drawing: bigCanvas.toDataURL("image/png") }); vcBanner(`Salvato "${raw}" nei tuoi pezzi salvati.`); };
-    document.getElementById("vcConfirmForgeBtn").onclick = async () => {
-      SeriousMusic.unlock(); const isKing = !vc.hasKing[vc.mySide], raw = (document.getElementById("vcPieceName").value || "Creatura").trim(), name = isKing ? `Re ${raw.replace(/^Re\s+/i, "")}` : raw, bal = calcVcBal(vcSelectedAb), chainCd = isKing ? 6 : Math.max(1, 6 + Math.max(0, -bal)), drawing = bigCanvas.toDataURL("image/png");
-      vcPendingPiece = { name, isKing, abilities: [...vcSelectedAb], drawing, turnsAlive: 0 }; vc.createCooldown[vc.mySide] = chainCd;
-      if (!isKing) await savePiecePreset({ name: raw, abilities: [...vcSelectedAb], drawing });
-      vcSelectedAb.clear(); document.getElementById("vcPieceName").value = ""; bigCtx.clearRect(0, 0, bigCanvas.width, bigCanvas.height); syncMiniFromBig();
-      document.getElementById("vcForgeModal").classList.remove("open"); vcBanner(`Creato "${name}" (catena: ${chainCd} turni). Posizionalo nelle 2 righe verdi.`); renderVc();
-    };
+    document.getElementById("vcConfirmForgeBtn").onclick = async () => { SeriousMusic.unlock(); const isKing = !vc.hasKing[vc.mySide], raw = (document.getElementById("vcPieceName").value || "Creatura").trim(), name = isKing ? `Re ${raw.replace(/^Re\s+/i, "")}` : raw, bal = calcVcBal(vcSelectedAb), chainCd = isKing ? 6 : Math.max(1, 6 + Math.max(0, -bal)), drawing = bigCanvas.toDataURL("image/png"); vcPendingPiece = { name, isKing, abilities: [...vcSelectedAb], drawing, turnsAlive: 0 }; vc.createCooldown[vc.mySide] = chainCd; if (!isKing) await savePiecePreset({ name: raw, abilities: [...vcSelectedAb], drawing }); vcSelectedAb.clear(); document.getElementById("vcPieceName").value = ""; bigCtx.clearRect(0, 0, bigCanvas.width, bigCanvas.height); syncMiniFromBig(); document.getElementById("vcForgeModal").classList.remove("open"); vcBanner(`Creato "${name}" (catena: ${chainCd} turni). Posizionalo nelle 2 righe verdi.`); renderVc(); };
     document.getElementById("vcMusicBtn").onclick = e => { const on = SeriousMusic.toggle(); e.target.textContent = `Musica: ${on ? "ON" : "OFF"}`; };
     document.getElementById("vcResetBtn").onclick = () => { SeriousMusic.unlock(); initVcState(vc?.mode || "hacker", vc?.roomId || null, vc?.mySide || "w", vc?.opponentId || null); syncVcOnline(); };
     document.getElementById("vcExitBtn").onclick = () => { if (vcMatchUnsub) { vcMatchUnsub(); vcMatchUnsub = null; } if (vcChatUnsub) { vcChatUnsub(); vcChatUnsub = null; } SeriousMusic.stop(); document.getElementById("vcStage").classList.remove("open"); vc = null; };
@@ -1494,11 +1318,7 @@
     document.getElementById("vcAcceptInviteBtn").onclick = async () => { if (!vcPendingInvite) return; await updateDoc(doc(db, "visionInvites", vcPendingInvite.id), { status: "accepted" }).catch(() => {}); document.getElementById("vcInviteToast").classList.remove("open"); SeriousMusic.unlock(); document.getElementById("vcModeBadge").textContent = "· Online"; document.getElementById("vcChatSection").style.display = "flex"; document.getElementById("vcStage").classList.add("open"); setupVcEditor(); initVcState("online", vcPendingInvite.roomId, "b", vcPendingInvite.from); listenVcRoom(vcPendingInvite.roomId, vcPendingInvite.from); vcPendingInvite = null; };
     document.getElementById("vcDeclineInviteBtn").onclick = async () => { if (!vcPendingInvite) return; await updateDoc(doc(db, "visionInvites", vcPendingInvite.id), { status: "declined" }).catch(() => {}); document.getElementById("vcInviteToast").classList.remove("open"); vcPendingInvite = null; };
 
-    setInterval(() => {
-      const now = Date.now(), delta = Math.min(now - lastTickMs, 35000); lastTickMs = now;
-      if (document.visibilityState === "visible" && myDocId) { const key = "c14_time_" + getTodayStr(), total = (Number(safeStorage.get(key)) || 0) + delta; safeStorage.set(key, String(total)); if (total >= 30 * 60 * 1000) completeMissionAndRefresh("stay_30m"); }
-      const el = document.getElementById("missionCountdown"); if (el) el.textContent = getMissionCountdown();
-    }, 1000);
+    setInterval(() => { const now = Date.now(), delta = Math.min(now - lastTickMs, 35000); lastTickMs = now; if (document.visibilityState === "visible" && myDocId) { const key = "c14_time_" + getTodayStr(), total = (Number(safeStorage.get(key)) || 0) + delta; safeStorage.set(key, String(total)); if (total >= 30 * 60 * 1000) completeMissionAndRefresh("stay_30m"); } const el = document.getElementById("missionCountdown"); if (el) el.textContent = getMissionCountdown(); }, 1000);
 
     async function renderTab(tabName) {
       const myToken = ++renderToken; currentActiveTab = tabName;
@@ -1541,7 +1361,7 @@
         document.getElementById("claimBoxBtn").onclick = async () => { if (!canClaim) return; await updateDoc(doc(db, "users", myDocId), { "currencies.mineralBox": (c.mineralBox ?? 0) + miners, lastMinerClaim: today }); renderTab("Fessura"); };
       } else if (tabName === "Info") {
         const activeType = getMaskType(freshMe.activeMask), notifOn = safeStorage.get("c14_notif_enabled") === "1", micOn = isMicAlwaysOnEnabled(), mpOn = isMissionPopupEnabled(), autoNight = safeStorage.get("c14_night_auto") !== "0", manualNight = safeStorage.get("c14_night_manual") === "1", hideSeen = !!freshMe.hideLastSeen;
-        appContent.innerHTML = `<div class="info-wrap"><div class="info-card-box"><div><b>Carta d'Identità</b><div style="font-size:12px;">2x Punti: ${c.has2x ? "ATTIVO" : "NO"} · ${formatLastSeen(freshMe, true)}</div></div><button id="openIdBtn">Apri</button></div><div class="info-card-box"><div class="settings-stack"><b>Impostazioni</b><div class="toggle-row"><span>Microfono continuo (1 permesso)</span><button id="toggleMicAlwaysBtn">${micOn ? "ATTIVO" : "DISATTIVATO"}</button></div><div class="toggle-row"><span>Popup missione completata</span><button id="toggleMissionPopupBtn">${mpOn ? "ATTIVO" : "DISATTIVATO"}</button></div><div class="toggle-row"><span>Notifiche (suono + push)</span><button id="toggleNotifBtn">${notifOn ? "ATTIVE" : "ATTIVA"}</button></div><div class="toggle-row"><span>Shortcut app</span><button id="installShortcutBtn">Aggiungi shortcut</button></div><div class="toggle-row"><span>Nascondi ultimo accesso</span><button id="toggleHideSeenBtn">${hideSeen ? "NASCOSTO" : "VISIBILE"}</button></div><div class="toggle-row"><span>Modalità Notte ora</span><button id="toggleNightNowBtn">${manualNight ? "ON" : "OFF"}</button></div><div class="toggle-row"><span>Cambio automatico Notte/Giorno</span><button id="toggleNightAutoBtn">${autoNight ? "AUTO ON" : "MANUALE"}</button></div><div class="row" style="align-items:center;"><input type="text" id="newUsernameInput" value="${freshMe.username || ""}" /><button id="changeUsernameBtn">Cambia (1.000.000 PC)</button></div></div></div><div class="info-card-box" style="flex-direction:column;align-items:stretch;"><b>Maschere</b><div class="masks-grid">${MASK_VARIANTS.map(t => { const sp = detectSpecialMaskSlug(freshMe), slug = sp ? `${t}_${sp}` : t; return `<div class="mask-option ${activeType === t ? "active" : ""}" data-mask="${slug}">${getMaskHtml(slug, 190, freshMe)}<span>${MASK_LABELS[t]}</span></div>`; }).join("")}</div></div></div>`;
+        appContent.innerHTML = `<div class="info-wrap"><div class="info-card-box"><div><b>Carta d'Identità</b><div style="font-size:12px;">2x Punti: ${c.has2x ? "ATTIVO" : "NO"} · ${formatLastSeen(freshMe, true)}</div></div><button id="openIdBtn">Apri</button></div><div class="info-card-box"><div class="settings-stack"><b>Impostazioni</b><div class="toggle-row"><span>Microfono continuo (1 permesso)</span><button id="toggleMicAlwaysBtn">${micOn ? "ATTIVO" : "DISATTIVATO"}</button></div><div class="toggle-row"><span>Popup missione completata</span><button id="toggleMissionPopupBtn">${mpOn ? "ATTIVO" : "DISATTIVATO"}</button></div><div class="toggle-row"><span>Notifiche (suono + push)</span><button id="toggleNotifBtn">${notifOn ? "ATTIVE" : "ATTIVA"}</button></div><div class="toggle-row"><span>Shortcut app</span><button id="installShortcutBtn">Aggiungi shortcut</button></div><div class="toggle-row"><span>Nascondi ultimo accesso</span><button id="toggleHideSeenBtn">${hideSeen ? "NASCOSTO" : "VISIBILE"}</button></div><div class="toggle-row"><span>Modalità Notte ora</span><button id="toggleNightNowBtn">${manualNight ? "ON" : "OFF"}</button></div><div class="toggle-row"><span>Cambio automatico Notte/Giorno</span><button id="toggleNightAutoBtn">${autoNight ? "AUTO ON" : "MANUALE"}</button></div><div class="row" style="align-items:center;"><input type="text" id="newUsernameInput" value="${escapeHtml(freshMe.username || "")}" /><button id="changeUsernameBtn">Cambia (1.000.000 PC)</button></div></div></div><div class="info-card-box" style="flex-direction:column;align-items:stretch;"><b>Maschere</b><div class="masks-grid">${MASK_VARIANTS.map(t => { const sp = detectSpecialMaskSlug(freshMe), slug = sp ? `${t}_${sp}` : t; return `<div class="mask-option ${activeType === t ? "active" : ""}" data-mask="${slug}">${getMaskHtml(slug, 190, freshMe)}<span>${MASK_LABELS[t]}</span></div>`; }).join("")}</div></div></div>`;
         document.getElementById("openIdBtn").onclick = () => openIdModal(freshMe, false);
         document.getElementById("toggleMicAlwaysBtn").onclick = async () => { if (isMicAlwaysOnEnabled()) safeStorage.set("c14_mic_always_on", "0"); else { try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); safeStorage.set("c14_mic_always_on", "1"); } catch (_) { alert("Permesso microfono negato."); } } renderTab("Info"); };
         document.getElementById("toggleMissionPopupBtn").onclick = () => { safeStorage.set("c14_mission_popup_enabled", isMissionPopupEnabled() ? "0" : "1"); renderTab("Info"); };
@@ -1554,7 +1374,7 @@
         appContent.querySelectorAll(".mask-option").forEach(el => { el.onclick = async () => { await updateDoc(doc(db, "users", myDocId), { activeMask: el.dataset.mask }); await completeMissionAndRefresh("change_mask"); renderTab("Info"); }; });
       } else if (tabName === "Chat") {
         const others = users.filter(u => u.id !== myDocId), groups = await refreshGroups(), incomingReqs = await refreshFriendRequests(), friendsMap = freshMe.friends || {};
-        appContent.innerHTML = `<div class="chat-layout"><div class="chat-users"><div class="chat-section-label">Richieste ricevute (${incomingReqs.length})</div>${incomingReqs.map(r => { const s = users.find(u => u.id === r.from); return `<div class="req-card"><div>${s?.username || r.from} vuole essere tuo amico</div><div class="row"><button class="acc-req" data-req="${r.id}" data-from="${r.from}" style="padding:5px 8px;font-size:11px;">Accetta</button><button class="rej-req" data-req="${r.id}" style="padding:5px 8px;font-size:11px;">Rifiuta</button></div></div>`; }).join("") || `<div class="chat-sub">Nessuna richiesta</div>`}<div class="chat-section-label">Gruppi</div>${groups.map(g => `<button class="chat-user-btn ${selectedChat?.type === "group" && selectedChat.id === g.id ? "selected" : ""}" data-group="${g.id}">👥 ${g.name}</button>`).join("") || `<div class="chat-sub">Nessun gruppo</div>`}<div class="group-creator"><input type="text" id="newGroupName" placeholder="Nome gruppo..." style="padding:7px 9px;font-size:12px;" /><div class="group-checks">${others.map(u => `<label><input type="checkbox" class="grp-member" value="${u.id}"> ${u.username || "Player"}</label>`).join("")}</div><button id="createGroupBtn" style="padding:7px 10px;font-size:12px;">Crea gruppo</button></div><div class="chat-section-label">Player</div>${others.map(u => { const isF = !!friendsMap[u.id]; return `<div style="display:flex;gap:4px;align-items:center;"><button class="chat-user-btn ${selectedChat?.type === "dm" && selectedChat.id === u.id ? "selected" : ""}" data-peer="${u.id}"><span class="peer-mask" data-uid="${u.id}">${getMaskHtml(u.activeMask, 48, u)}</span><div><div>${u.username || "Player"} ${isF ? "⭐" : ""}</div><div class="chat-sub">${formatLastSeen(u, false)}</div></div></button>${!isF ? `<button class="add-friend-btn" data-to="${u.id}" style="padding:8px;font-size:11px;">+ Amico</button>` : ""}</div>`; }).join("")}</div><div class="chat-main" id="chatMain"><div style="margin:auto;font-weight:900;">Scegli un player o un gruppo</div></div></div>`;
+        appContent.innerHTML = `<div class="chat-layout"><div class="chat-users"><div class="chat-section-label">Richieste ricevute (${incomingReqs.length})</div>${incomingReqs.map(r => { const s = users.find(u => u.id === r.from); return `<div class="req-card"><div>${escapeHtml(s?.username || r.from)} vuole essere tuo amico</div><div class="row"><button class="acc-req" data-req="${r.id}" data-from="${r.from}" style="padding:5px 8px;font-size:11px;">Accetta</button><button class="rej-req" data-req="${r.id}" style="padding:5px 8px;font-size:11px;">Rifiuta</button></div></div>`; }).join("") || `<div class="chat-sub">Nessuna richiesta</div>`}<div class="chat-section-label">Gruppi</div>${groups.map(g => `<button class="chat-user-btn ${selectedChat?.type === "group" && selectedChat.id === g.id ? "selected" : ""}" data-group="${g.id}">👥 ${escapeHtml(g.name)}</button>`).join("") || `<div class="chat-sub">Nessun gruppo</div>`}<div class="group-creator"><input type="text" id="newGroupName" placeholder="Nome gruppo..." style="padding:7px 9px;font-size:12px;" /><div class="group-checks">${others.map(u => `<label><input type="checkbox" class="grp-member" value="${u.id}"> ${escapeHtml(u.username || "Player")}</label>`).join("")}</div><button id="createGroupBtn" style="padding:7px 10px;font-size:12px;">Crea gruppo</button></div><div class="chat-section-label">Player</div>${others.map(u => { const isF = !!friendsMap[u.id]; return `<div style="display:flex;gap:4px;align-items:center;"><button class="chat-user-btn ${selectedChat?.type === "dm" && selectedChat.id === u.id ? "selected" : ""}" data-peer="${u.id}"><span class="peer-mask" data-uid="${u.id}">${getMaskHtml(u.activeMask, 48, u)}</span><div><div>${escapeHtml(u.username || "Player")} ${isF ? "⭐" : ""}</div><div class="chat-sub">${formatLastSeen(u, false)}</div></div></button>${!isF ? `<button class="add-friend-btn" data-to="${u.id}" style="padding:8px;font-size:11px;">+ Amico</button>` : ""}</div>`; }).join("")}</div><div class="chat-main" id="chatMain"><div style="margin:auto;font-weight:900;">Scegli un player o un gruppo</div></div></div>`;
         appContent.querySelectorAll(".acc-req").forEach(btn => { btn.onclick = async () => { const reqId = btn.dataset.req, fromId = btn.dataset.from; await updateDoc(doc(db, "friendRequests", reqId), { status: "accepted" }); await setDoc(doc(db, "users", myDocId), { friends: { ...(freshMe.friends || {}), [fromId]: true } }, { merge: true }); const sender = users.find(u => u.id === fromId); await setDoc(doc(db, "users", fromId), { friends: { ...(sender?.friends || {}), [myDocId]: true } }, { merge: true }); renderTab("Chat"); }; });
         appContent.querySelectorAll(".rej-req").forEach(btn => { btn.onclick = async () => { await updateDoc(doc(db, "friendRequests", btn.dataset.req), { status: "rejected" }); renderTab("Chat"); }; });
         appContent.querySelectorAll(".add-friend-btn").forEach(btn => { btn.onclick = async () => { await addDoc(collection(db, "friendRequests"), { from: myDocId, to: btn.dataset.to, status: "pending", createdAt: Date.now() }); alert("Richiesta d'amicizia inviata!"); }; });
@@ -1567,10 +1387,10 @@
         await completeMissionAndRefresh("visit_lb");
         const missions = getTodayMissions(), prog = getMissionProgress(), claimed = getClaimedMissions(), list = [...users].sort((a, b) => (b.currencies?.pc ?? b.currencies?.PC ?? 0) - (a.currencies?.pc ?? a.currencies?.PC ?? 0));
         let lastPc = null, pos = 0;
-        appContent.innerHTML = `<div class="lb-wrap"><div class="missions-box"><div style="display:flex;justify-content:space-between;align-items:center;"><b>Missioni Giornaliere (Auto-Riscatto)</b><div class="mission-timer"><span id="missionCountdown">${getMissionCountdown()}</span></div></div>${missions.map(m => { const isDone = Boolean(prog[m.id] || claimed[m.id]), isClaimed = Boolean(claimed[m.id]); return `<div class="mission-item"><div><b>${m.title}</b><span class="mission-diff ${m.diff}">${m.diff}</span><div>${Number(m.reward).toLocaleString("it-IT")} PC</div></div><button type="button" disabled>${isClaimed ? "Riscattata" : isDone ? "Completata" : "In corso"}</button></div>`; }).join("")}</div>${list.map(u => { const pcVal = Number(u.currencies?.pc ?? u.currencies?.PC ?? 0); if (pcVal !== lastPc) { pos++; lastPc = pcVal; } return `<div class="lb-row"><b>#${pos}</b><div class="lb-mask-wrap" data-uid="${u.id}">${getMaskHtml(u.activeMask, 96, u)}</div><div style="flex:1;"><b>${u.username || "Player"}</b><span class="lb-rank-badge">${getRank(pcVal)}</span><div>${pcVal.toLocaleString("it-IT")} PC</div></div></div>`; }).join("")}</div>`;
+        appContent.innerHTML = `<div class="lb-wrap"><div class="missions-box"><div style="display:flex;justify-content:space-between;align-items:center;"><b>Missioni Giornaliere (Auto-Riscatto)</b><div class="mission-timer"><span id="missionCountdown">${getMissionCountdown()}</span></div></div>${missions.map(m => { const isDone = Boolean(prog[m.id] || claimed[m.id]), isClaimed = Boolean(claimed[m.id]); return `<div class="mission-item"><div><b>${m.title}</b><span class="mission-diff ${m.diff}">${m.diff}</span><div>${Number(m.reward).toLocaleString("it-IT")} PC</div></div><button type="button" disabled>${isClaimed ? "Riscattata" : isDone ? "Completata" : "In corso"}</button></div>`; }).join("")}</div>${list.map(u => { const pcVal = Number(u.currencies?.pc ?? u.currencies?.PC ?? 0); if (pcVal !== lastPc) { pos++; lastPc = pcVal; } return `<div class="lb-row"><b>#${pos}</b><div class="lb-mask-wrap" data-uid="${u.id}">${getMaskHtml(u.activeMask, 96, u)}</div><div style="flex:1;"><b>${escapeHtml(u.username || "Player")}</b><span class="lb-rank-badge">${getRank(pcVal)}</span><div>${pcVal.toLocaleString("it-IT")} PC</div></div></div>`; }).join("")}</div>`;
         appContent.querySelectorAll(".lb-mask-wrap").forEach(el => { el.onclick = () => { const u = list.find(x => x.id === el.dataset.uid); if (u) openIdModal(u, u.id !== myDocId); }; });
       } else if (tabName === "Admin Panel") {
-        appContent.innerHTML = `<div class="admin-list">${users.map(u => `<div class="admin-user-card" data-uid="${u.id}"><b>${u.username || "Player"}</b> — PC: ${(u.currencies?.pc ?? 0).toLocaleString("it-IT")}<div class="admin-controls"><select class="curr-sel"><option value="pc">PC</option><option value="pp">PP</option><option value="cookie">Cookie</option><option value="mineralBox">Mineral Box</option></select><input type="number" class="curr-amt" value="1000" style="width:120px;"><button class="add-btn">Applica</button></div></div>`).join("")}</div>`;
+        appContent.innerHTML = `<div class="admin-list">${users.map(u => `<div class="admin-user-card" data-uid="${u.id}"><b>${escapeHtml(u.username || "Player")}</b> — PC: ${(u.currencies?.pc ?? 0).toLocaleString("it-IT")}<div class="admin-controls"><select class="curr-sel"><option value="pc">PC</option><option value="pp">PP</option><option value="cookie">Cookie</option><option value="mineralBox">Mineral Box</option></select><input type="number" class="curr-amt" value="1000" style="width:120px;"><button class="add-btn">Applica</button></div></div>`).join("")}</div>`;
         appContent.querySelectorAll(".add-btn").forEach(btn => { btn.onclick = async () => { const card = btn.closest(".admin-user-card"), uidNow = card.dataset.uid, key = card.querySelector(".curr-sel").value; let amt = Number(card.querySelector(".curr-amt").value) || 0; const target = users.find(x => x.id === uidNow) || {}; if (key === "pc" && target.currencies?.has2x && amt > 0) amt *= 2; let val = (target.currencies?.[key] ?? 0) + amt; if (key === "pc" && val >= 70_000_000) val = 35_000_000; await updateDoc(doc(db, "users", uidNow), { [`currencies.${key}`]: Math.max(0, val) }); renderTab("Admin Panel"); }; });
       }
     }
@@ -1579,13 +1399,13 @@
       if (chatUnsub) { chatUnsub(); chatUnsub = null; } if (typingUnsub) { typingUnsub = null; } if (eventsUnsub) { eventsUnsub = null; }
       const main = document.getElementById("chatMain"), isGroup = selectedChat.type === "group", peer = isGroup ? null : (users.find(u => u.id === selectedChat.id) || selectedChat.peer), group = isGroup ? (groups.find(g => g.id === selectedChat.id) || selectedChat.group) : null, chatId = isGroup ? `group_${group.id}` : getChatId(myDocId, peer.id), title = isGroup ? `👥 ${group.name}` : (peer.username || "Player");
       let mediaRecorder = null, chunks = [], firstSnap = true;
-      main.innerHTML = `<div class="chat-header"><div class="chat-header-left" id="peerCardBtn">${isGroup ? `<div style="font-size:28px;">👥</div>` : getMaskHtml(peer.activeMask, 60, peer)}<div><div>${title}</div><div class="chat-sub">${isGroup ? `${group.members.length} membri` : formatLastSeen(peer, false)}</div></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button id="toggleEventsBtn" style="padding:7px 10px;font-size:12px;">📅 Eventi</button><button id="callBtn" style="padding:7px 10px;font-size:12px;">📞 Chiama</button><button id="videoCallBtn" style="padding:7px 10px;font-size:12px;">📹 Video</button></div></div><div class="event-drawer" id="eventDrawer"><div class="row"><input type="text" id="eventTitle" placeholder="Titolo evento..." style="padding:7px;font-size:12px;" /><input type="datetime-local" id="eventDate" style="padding:7px;font-size:12px;" /><button id="addEventBtn" style="padding:7px 10px;font-size:12px;">Crea</button></div><div id="eventsList"></div></div><div class="chat-messages" id="chatMsgs"></div><div class="typing-bar" id="typingBar"></div><div class="sticker-bar">${CHAT_STICKERS.map(st => `<button type="button" class="sticker-chip" data-st="${st.id}">${st.svg}<span>${st.label}</span></button>`).join("")}</div><div class="emoji-bar">${CHAT_EMOJIS.map(em => `<button class="emoji-chip" data-em="${em}">${em}</button>`).join("")}</div><div class="chat-input-row"><input type="text" id="msgInput" placeholder="Messaggio..."><input type="file" id="imgInput" accept="image/*" style="display:none;"><button id="imgBtn">📎</button><button id="voiceBtn">🎤</button><button id="sendBtn">Invia</button></div>`;
+      main.innerHTML = `<div class="chat-header"><div class="chat-header-left" id="peerCardBtn">${isGroup ? `<div style="font-size:28px;">👥</div>` : getMaskHtml(peer.activeMask, 60, peer)}<div><div>${escapeHtml(title)}</div><div class="chat-sub">${isGroup ? `${group.members.length} membri` : formatLastSeen(peer, false)}</div></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button id="toggleEventsBtn" style="padding:7px 10px;font-size:12px;">📅 Eventi</button><button id="callBtn" style="padding:7px 10px;font-size:12px;">📞 Chiama</button><button id="videoCallBtn" style="padding:7px 10px;font-size:12px;">📹 Video</button></div></div><div class="event-drawer" id="eventDrawer"><div class="row"><input type="text" id="eventTitle" placeholder="Titolo evento..." style="padding:7px;font-size:12px;" /><input type="datetime-local" id="eventDate" style="padding:7px;font-size:12px;" /><button id="addEventBtn" style="padding:7px 10px;font-size:12px;">Crea</button></div><div id="eventsList"></div></div><div class="chat-messages" id="chatMsgs"></div><div class="typing-bar" id="typingBar"></div><div class="sticker-bar">${CHAT_STICKERS.map(st => `<button type="button" class="sticker-chip" data-st="${st.id}">${st.svg}<span>${st.label}</span></button>`).join("")}</div><div class="emoji-bar">${CHAT_EMOJIS.map(em => `<button class="emoji-chip" data-em="${em}">${em}</button>`).join("")}</div><div class="chat-input-row"><input type="text" id="msgInput" placeholder="Messaggio o link (https://...)"><input type="file" id="imgInput" accept="image/*" style="display:none;"><button id="imgBtn">📎</button><button id="voiceBtn">🎤</button><button id="sendBtn">Invia</button></div>`;
       document.getElementById("peerCardBtn").onclick = async () => { if (!isGroup && peer) { const fl = await refreshUsers(); openIdModal(fl.find(x => x.id === peer.id) || peer, true); } };
       document.getElementById("toggleEventsBtn").onclick = () => document.getElementById("eventDrawer").classList.toggle("open");
       document.getElementById("callBtn").onclick = async () => { try { if (isGroup) await joinGroupCall(group, false); else await startOutgoingCall(peer, title, false); } catch (_) { cleanupCall(); } };
       document.getElementById("videoCallBtn").onclick = async () => { try { if (isGroup) await joinGroupCall(group, true); else await startOutgoingCall(peer, title, true); } catch (_) { cleanupCall(); } };
       document.getElementById("addEventBtn").onclick = async () => { const et = document.getElementById("eventTitle").value.trim(), ed = document.getElementById("eventDate").value; if (!et || !ed) return alert("Inserisci titolo e data."); await addDoc(collection(db, "chats", chatId, "events"), { title: et, date: ed, by: myDocId, createdAt: Date.now() }); document.getElementById("eventTitle").value = ""; };
-      eventsUnsub = onSnapshot(query(collection(db, "chats", chatId, "events"), orderBy("createdAt", "desc")), snap => { const el = document.getElementById("eventsList"); if (!el) return; el.innerHTML = snap.docs.map(d => `<div class="event-card">📅 ${d.data().title} — ${d.data().date.replace("T", " ")}</div>`).join("") || `<div class="chat-sub">Nessun evento</div>`; });
+      eventsUnsub = onSnapshot(query(collection(db, "chats", chatId, "events"), orderBy("createdAt", "desc")), snap => { const el = document.getElementById("eventsList"); if (!el) return; el.innerHTML = snap.docs.map(d => `<div class="event-card">📅 ${escapeHtml(d.data().title)} — ${escapeHtml(d.data().date.replace("T", " "))}</div>`).join("") || `<div class="chat-sub">Nessun evento</div>`; });
       const inp = document.getElementById("msgInput");
       main.querySelectorAll(".emoji-chip").forEach(ch => { ch.onclick = () => { inp.value += ch.dataset.em; inp.focus(); }; });
       main.querySelectorAll("[data-st]").forEach(btn => { btn.onclick = async () => { await addDoc(collection(db, "chats", chatId, "messages"), { from: myDocId, stickerId: btn.dataset.st, createdAt: Date.now() }); await completeMissionAndRefresh("send_msg"); }; });
@@ -1595,11 +1415,7 @@
         const box = document.getElementById("chatMsgs"); if (!box) return;
         if (!firstSnap) snap.docChanges().forEach(ch => { if (ch.type === "added" && ch.doc.data().from !== myDocId) sendBrowserNotification(`Messaggio da ${title}`, ch.doc.data().stickerId ? "Sticker" : (ch.doc.data().text || (ch.doc.data().imageData ? "Immagine" : "Nota vocale"))); });
         firstSnap = false;
-        box.innerHTML = snap.docs.map(d => {
-          const m = d.data();
-          const body = m.stickerId ? renderStickerHtml(m.stickerId) : m.imageData ? `<img src="${m.imageData}" alt="img">` : m.audioData ? `<audio controls src="${m.audioData}" style="max-width:210px;"></audio>` : (m.text || "");
-          return `<div class="msg-bubble ${m.from === myDocId ? "me" : ""}">${body}</div>`;
-        }).join("");
+        box.innerHTML = snap.docs.map(d => { const m = d.data(), body = m.stickerId ? renderStickerHtml(m.stickerId) : m.imageData ? `<img src="${m.imageData}" alt="img">` : m.audioData ? `<audio controls src="${m.audioData}" style="max-width:210px;"></audio>` : linkifyText(m.text || ""); return `<div class="msg-bubble ${m.from === myDocId ? "me" : ""}">${body}</div>`; }).join("");
         box.scrollTop = box.scrollHeight;
       });
       typingUnsub = onSnapshot(doc(db, "chats", chatId, "typing", "state"), snap => { const bar = document.getElementById("typingBar"); if (!bar) return; const data = snap.exists() ? snap.data() : {}, now = Date.now(), myT = data[myDocId] && (now - data[myDocId] < 4000), peerT = !isGroup && data[peer.id] && (now - data[peer.id] < 4000); bar.textContent = (peerT && myT) ? `Tu e ${title} state scrivendo...` : peerT ? `${title} sta scrivendo...` : myT ? "Tu stai scrivendo..." : ""; });
