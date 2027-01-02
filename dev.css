@@ -39,18 +39,40 @@ li.empty{border:2px dashed #999;box-shadow:none;justify-content:center;color:#55
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .row input{flex:1;min-width:0}
 #draft{display:block;width:100%;min-height:62vh;padding:16px;border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);font:14px/1.6 Consolas,monospace;resize:vertical}
+.rob-chat-page{max-width:760px;margin:12px auto;padding:24px;border:3px solid var(--ink);border-radius:20px;background:#fff8c4;box-shadow:7px 7px 0 var(--ink)}
+.rob-chat-page h2{margin:0 0 12px}.rob-chat-page p{line-height:1.55}.rob-chat-page .rob-chat-note{padding:12px;border:2px dashed #555;border-radius:12px;background:#fff;font-size:13px}
+.rob-chat-open{margin:12px 0;background:var(--ink);color:#fff176}.rob-chat-prompts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 
 #rob{position:fixed;top:0;right:0;bottom:0;width:360px;max-width:100vw;background:#fff;border-left:4px solid var(--ink);padding:16px;z-index:10;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s}
 #rob.open{transform:none;box-shadow:-10px 0 30px #0003}
 #rob h3{margin:0;margin-right:auto;font-size:20px}
+#robSettingsToggle{min-width:36px;padding:2px 9px;font-size:23px;line-height:1;border-radius:10px}
 #rob label{background:#fff8c4;border:2px solid var(--ink);border-radius:10px;padding:9px;font-size:13px}
 #grip{position:absolute;left:-6px;top:0;bottom:0;width:10px;cursor:ew-resize;touch-action:none}
 #chat{flex:1;overflow:auto;min-height:60px}
 #chat p{max-width:88%;border:2px solid var(--ink);border-radius:14px 14px 14px 4px;padding:10px;white-space:pre-wrap;margin:8px 0;font-size:14px}
 #chat p.me{margin-left:auto;background:#fff176;border-radius:14px 14px 4px 14px}
+.rob-navigation-choice{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;padding:10px;border:2px solid var(--ink);border-radius:12px;background:#fff8c4}
+.rob-admin-dialog{width:min(620px,94vw);max-height:85vh;overflow:auto;border:3px solid var(--ink);border-radius:18px;padding:20px;background:#fff;color:var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.rob-admin-dialog::backdrop{background:#0007}.rob-admin-dialog h2{margin:0 auto 0 0}.rob-admin-dialog form{display:grid;gap:10px}
+.rob-admin-card{display:grid;gap:8px;border:2px solid var(--ink);border-radius:12px;padding:12px;margin:12px 0;background:#fff8c4}
+.rob-admin-card h3{margin:0;overflow-wrap:anywhere}.rob-admin-card textarea{width:100%;resize:vertical}
 #diff{max-height:160px;overflow:auto;border:2px dashed var(--ink);border-radius:10px;padding:8px;white-space:pre-wrap;font-size:12px}
 details{font-size:13px}
 #endpoint{width:100%}
+#rob .rob-identity{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border:2px solid var(--ink);border-radius:12px;background:#fff8c4}
+#robFace{width:54px;height:54px;object-fit:contain;background:#fff;border:1px solid #999;border-radius:8px}
+#rob .rob-identity div{display:grid;gap:3px}#robMoodLabel{font-size:11px;color:#555}
+#rob .rob-settings{max-height:34vh;overflow:auto;border:1px solid #aaa;border-radius:9px;padding:7px;margin:5px 0}
+#rob .rob-settings:not([open]){display:none}
+#rob .rob-settings summary{font-weight:800;cursor:pointer;margin-bottom:7px}
+#rob .rob-settings label{display:grid;gap:4px;padding:5px 7px;margin:4px 0;background:#f6f7f8;border-width:1px;font-size:11px}
+#rob .rob-settings label.rob-check{display:flex;align-items:center;gap:7px}
+#rob .rob-settings input[type=range]{width:100%;padding:0}
+#rob .rob-settings input[type=file]{font-size:10px;padding:5px}
+#rob .rob-settings textarea{resize:vertical;min-height:44px}
+#rob .rob-settings button{font-size:11px;padding:6px 9px}
+#rob #chat{flex:1 1 80px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;z-index:20;max-width:90vw}
 #toast:empty{display:none}
 @media(max-width:760px){#grid{grid-template-columns:repeat(2,1fr);gap:16px}.art{width:68px;height:68px}}
@@ -187,3 +209,33 @@ main{flex:1 1 auto;width:100%;max-width:none;min-height:0;margin:0;padding:12px 
 .ve-timelinebox{max-height:20vh;overflow:auto;overscroll-behavior:contain}
 @media(max-height:760px){#bar{gap:6px;padding:8px 12px}.tools{gap:5px}.tools button{padding:6px 9px}main{padding-top:8px}.panel{gap:5px;margin-bottom:8px}.modelcanvas{height:min(50vh,calc(100dvh - 270px));min-height:210px}.a3-canvas{height:min(48vh,calc(100dvh - 240px));min-height:200px}.ve-preview-wrap{height:min(42vh,calc(100dvh - 360px))}.a2-stage{max-height:min(43vh,calc(100dvh - 390px))}}
 @media(max-width:900px){.design,.modelgrid,.soundlayout,.a2-layout,.a3-layout,.ve-layout{grid-template-columns:minmax(0,1fr)}.design aside,.modelside,.soundside,.a2-side,.a3-side,.ve-side{order:2;max-height:38vh}.a2-editor{max-height:none}.a2-stage{max-height:48vh}.a2-canvas{max-height:46vh}.a3-canvas{height:48vh}.ve-preview-wrap{height:42vh}.ve-timelinebox{max-height:24vh}}
+
+.rob-chat-full{width:min(1100px,100%);max-width:none;height:100%;min-height:320px;margin:0 auto;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 var(--ink)}
+.rob-chat-full h2,.rob-chat-full p{margin:0}
+.rob-chat-identity{display:flex;align-items:center;gap:14px;padding:8px 12px;border:2px solid var(--ink);border-radius:14px;background:#fff8c4;flex-shrink:0}
+.rob-chat-identity img{width:clamp(54px,9vh,96px);height:clamp(54px,9vh,96px);object-fit:contain}
+.rob-chat-identity>div{display:grid;gap:4px}
+.rob-chat-full #chat{min-height:100px;overflow:auto;flex:1;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px}
+.rob-chat-full #chat p{margin:8px 0}
+.rob-chat-full #chat p.me{margin-left:auto}
+.rob-chat-full #quick{flex-wrap:wrap}
+.rob-chat-full #msg{flex:1;min-width:0}
+.rob-chat-full #proposal{max-height:20vh;overflow:auto}
+.rob-chat-full>label{padding:5px;font-size:13px}
+.rob-prompt-dialog{width:min(480px,95vw);max-height:80vh;border:3px solid var(--ink);border-radius:16px;padding:16px;background:#fff8c4;box-shadow:5px 5px 0 var(--ink)}
+.rob-prompt-dialog::backdrop{background:#0005}
+.rob-prompt-list{display:grid;gap:6px;max-height:55vh;overflow:auto;margin:10px 0;padding:2px}
+.rob-prompt-list button{text-align:left}
+@media(max-width:600px){.rob-chat-full{padding:10px;min-height:0}.rob-chat-full .row{flex-wrap:wrap}}
+.rob-memory-panel{border:1px solid #9a8b55;border-radius:9px;padding:7px;background:#fff9db;max-height:28vh;overflow:auto;flex-shrink:0}
+.rob-memory-panel summary{cursor:pointer;font-weight:700}
+.rob-memory-panel p{font-size:13px;margin:6px 0}
+.rob-memory-panel label{display:flex;align-items:center;gap:6px;font-size:13px;margin:5px 0}
+#robHint,#robWorkStatus{padding:9px;border:1px solid #a69249;border-radius:9px;background:#fff8c4;font-size:13px;line-height:1.4}
+#robReferenceDialog{width:min(580px,94vw);max-height:85vh;overflow:auto;border:3px solid var(--ink);border-radius:16px;padding:18px;background:#fff;color:var(--ink)}
+#robReferenceForm{display:flex;gap:8px}#robReferenceQuery{flex:1;min-width:0}
+.rob-ref-item{display:flex;flex-direction:column;gap:6px;border:1px solid #aab1b8;border-radius:10px;padding:10px;margin:10px 0}
+.rob-ref-item img{max-width:100%;max-height:180px;object-fit:contain;align-self:center}
+.rob-face-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:10px;margin:12px 0}
+.rob-face-gallery>div{display:flex;flex-direction:column;align-items:center;font-size:12px}
+.rob-face-gallery img{width:100%;max-width:110px;aspect-ratio:1;object-fit:contain}
