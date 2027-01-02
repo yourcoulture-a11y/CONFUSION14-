@@ -1,0 +1,13 @@
+.friedrich-overlay{position:fixed;inset:0;z-index:10000;background:#100b17df;display:grid;place-items:center;padding:12px;overflow:auto;color:#f5e9d8}
+.friedrich-box{width:min(650px,100%);max-height:96vh;overflow:auto;border:2px solid #aa879f;border-radius:16px;background:linear-gradient(145deg,#2c2031,#17151e);padding:14px;box-shadow:0 12px 45px #0009}
+.friedrich-box header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.friedrich-box h2{margin:0 auto 0 0;color:#e5c4db}
+.friedrich-box p{margin:8px 0}
+.friedrich-board{width:min(100%,58vh,540px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);margin:10px auto;border:3px solid #796079}
+.friedrich-board .friedrich-square{border:0;border-radius:0;padding:0;min-width:0;line-height:1;font-family:"Segoe UI Symbol",serif;font-size:clamp(19px,5vh,42px);box-shadow:none;text-shadow:0 1px 2px #fff5}
+.friedrich-board .light{background:#d7c0d0;color:#251525}
+.friedrich-board .dark{background:#866881;color:#1b1020}
+.friedrich-board .chosen{background:#e2af55}
+.friedrich-board .target{box-shadow:inset 0 0 0 4px #a5e3a1}
+.friedrich-box button:not(.friedrich-square){cursor:pointer}
+.friedrich-promote{display:flex;gap:6px;flex-wrap:wrap}

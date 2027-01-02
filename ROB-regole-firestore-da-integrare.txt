@@ -1,0 +1,44 @@
+Inserisci questi blocchi dentro match /databases/{database}/documents
+nelle regole esistenti di Firestore. Mantieni le regole del resto del sito.
+Controlla che altre regole generiche non concedano accesso a queste raccolte.
+
+function robSignedIn() {
+  return request.auth != null;
+}
+function robAdmin() {
+  return robSignedIn() &&
+    exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+    get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+}
+match /robQuestions/{id} {
+  allow create: if robSignedIn()
+    && request.resource.data.keys().hasOnly(['question', 'module', 'createdAt', 'uid', 'status'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.status == 'pending'
+    && request.resource.data.question is string
+    && request.resource.data.question.size() > 0
+    && request.resource.data.question.size() <= 1000
+    && request.resource.data.module is string
+    && request.resource.data.module.size() <= 60
+    && request.resource.data.createdAt is int;
+  allow get, list: if robAdmin();
+  allow update: if robAdmin()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'answeredAt', 'answeredBy'])
+    && request.resource.data.status in ['answered', 'ignored'];
+  allow delete: if robAdmin();
+}
+match /robAnswers/{id} {
+  allow read: if true;
+  allow create, update: if robAdmin()
+    && request.resource.data.keys().hasOnly(['question', 'answer', 'module', 'createdAt'])
+    && request.resource.data.question is string
+    && request.resource.data.question.size() > 0
+    && request.resource.data.question.size() <= 1000
+    && request.resource.data.answer is string
+    && request.resource.data.answer.size() > 0
+    && request.resource.data.answer.size() <= 4000
+    && request.resource.data.module is string
+    && request.resource.data.module.size() <= 60
+    && request.resource.data.createdAt is int;
+  allow delete: if robAdmin();
+}

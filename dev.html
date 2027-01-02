@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confusion14 · Dev Tab</title>
+<link rel="stylesheet" href="dev.css">
+</head>
+<body>
+<header id="bar">
+  <button id="bHub">← Hub</button>
+  <strong id="pageName">Dev Tab</strong>
+  <span class="tools hidden" id="tools">
+    <input id="title" aria-label="Titolo">
+    <span id="badge"></span>
+  <button id="bSave" title="Salva">Salva</button><button id="bDup" title="Duplica">Duplica</button>
+    <button id="bUndo" title="Annulla">Annulla</button><button id="bRedo" title="Ripeti">Ripeti</button>
+    <button id="bImp" title="Importa">Importa</button><button id="bExp" title="Esporta">Esporta</button><button id="bPaste" title="Incolla">Incolla</button><button id="bShare" title="Condividi">Condividi</button>
+    <button id="bRob" title="ROB">ROB</button>
+  </span>
+  <button id="bKeys" title="Tasti rapidi">Tasti rapidi</button><button id="bHelp">Come si usa</button>
+</header>
+<main>
+  <section id="hub">
+    <div class="hero"><h1>Crea il tuo gioco</h1><p>Scegli un modulo per iniziare.</p></div>
+    <div id="grid"></div>
+    <h2>Tue creazioni</h2>
+    <div class="row">
+      <input id="search" placeholder="Cerca per nome o tag">
+      <select id="filter"><option value="">Tutti i moduli</option></select>
+    </div>
+    <ul id="list"></ul>
+  </section>
+  <section id="work" class="hidden"></section>
+</main>
+<aside id="rob">
+  <div id="grip"></div>
+  <div class="row"><h3>ROB</h3><button id="robSettingsToggle" type="button" title="Carattere, voce ed espressioni" aria-label="Apri impostazioni ROB" aria-expanded="false">⋯</button><button id="robClose">Chiudi</button></div>
+  <div class="rob-identity"><img id="robFace" src="assets/rob_minatore.png" alt="Espressione di ROB"><div><b id="robDisplayName">ROB</b><small id="robMoodLabel">Neutro</small></div></div>
+  <details class="rob-settings">
+    <summary>Carattere, voce ed espressioni</summary>
+    <label>Nome <input id="robName" maxlength="32" value="ROB"></label>
+    <label>Carattere <select id="robStyle"><option value="amichevole">Amichevole e paziente</option><option value="ironico">Ironico ma rispettoso</option><option value="energico">Energico e motivante</option><option value="tranquillo">Tranquillo e riflessivo</option><option value="tecnico">Preciso e tecnico</option><option value="sarcastico">Sarcastico</option><option value="curioso">Curioso</option><option value="custom">Personalizzato</option></select></label>
+    <label>Tono personalizzato <select id="robCustomTone"><option value="amichevole">Amichevole</option><option value="ironico">Ironico</option><option value="energico">Energico</option><option value="tranquillo">Tranquillo</option><option value="tecnico">Tecnico</option><option value="sarcastico">Sarcastico</option><option value="curioso">Curioso</option></select></label>
+    <label>Istruzioni personali <textarea id="robInstructions" maxlength="500" placeholder="Come vuoi che ROB si comporti?" rows="2"></textarea></label>
+    <p>Voce sempre attiva. Il browser e il volume del dispositivo devono consentire l'audio.</p>
+    <label>Profilo voce <select id="robVoicePreset"><option value="">Regolazione manuale</option><option value="1">1 · Neutra</option><option value="2">2 · Allegra</option><option value="3">3 · Calma</option><option value="4">4 · Energica</option><option value="5">5 · Grave</option><option value="6">6 · Squillante</option><option value="7">7 · Narratore</option></select></label>
+    <label>Voce del dispositivo <select id="robVoice"></select></label>
+    <label>Velocità <input id="robRate" type="range" min="0.6" max="1.6" step="0.1"></label>
+    <label>Altezza voce <input id="robPitch" type="range" min="0.5" max="2" step="0.1"></label>
+    <label>Volume <input id="robVolume" type="range" min="0.05" max="1" step="0.05"></label>
+    <button id="robVoiceTest" type="button">Prova la voce</button>
+    <button id="robFacesPreview" type="button">Galleria delle espressioni</button>
+    <label class="rob-check"><input id="robWebEnabled" type="checkbox"> Cerca automaticamente su Wikipedia le domande generali non riconosciute</label>
+    <p>La ricerca invia a Wikimedia l'argomento della domanda. Puoi disattivarla qui. Le domande con dati personali o riferimenti al progetto vengono escluse dai controlli automatici.</p>
+    <label>Contatto del gestore per Wikimedia <input id="robWikiContact" placeholder="https://sito.example/contatti" maxlength="200"></label>
+    <p>Le immagini delle espressioni si configurano nel file dev-app.js, nella tabella ROB_FACE_FILES.</p>
+  </details>
+  <label><input type="checkbox" id="canEdit"> Permetti Modifica (spento: Solo Lettura)</label>
+  <div id="quick" class="row"></div>
+  <div id="robWorkStatus" class="hidden" role="status">ROB sta preparando la proposta…</div>
+  <div class="row"><button id="robReferenceOpen" type="button">Cerca riferimenti</button></div>
+  <label class="rob-check"><input id="robAutoHints" type="checkbox" checked> Suggerimenti automatici quando posso modificare</label>
+  <div id="robHint" class="hidden" aria-live="polite"></div>
+  <dialog id="robReferenceDialog">
+    <h3>Riferimenti Wikimedia Commons</h3>
+    <p>La ricerca invia solo il testo che inserisci qui. Seleziona un riferimento per usare la sua palette.</p>
+    <form id="robReferenceForm"><input id="robReferenceQuery" maxlength="120" required placeholder="Es. ceramica greca"><button>Cerca</button></form>
+    <p id="robReferenceStatus" aria-live="polite"></p>
+    <div id="robReferenceResults"></div>
+    <button id="robReferenceClear" type="button">Rimuovi riferimento</button>
+    <button id="robReferenceClose" type="button">Chiudi</button>
+  </dialog>
+  <div id="chat"></div>
+  <div id="proposal" class="hidden">
+    <pre id="diff"></pre>
+    <div class="row"><button id="apply">Applica</button><button id="discard">Scarta</button></div>
+  </div>
+  <div class="row"><input id="msg" placeholder="Scrivi a ROB"><button id="send">Invia</button><button id="robVoiceReplay" type="button">Riascolta</button></div>
+  <p id="robSpeechStatus" role="status" aria-live="polite"></p>
+  <details><summary>Come funziona ROB</summary>
+    <p>ROB funziona direttamente in questa pagina, anche senza Internet. All'avvio addestra un classificatore locale sugli esempi inclusi per riconoscere il tipo di richiesta; poi usa regole e strumenti dei moduli. Non è un modello generativo generale. Le modifiche vengono mostrate prima e le applichi tu.</p>
+    <p>In Chat with ROB puoi salutarlo, raccontargli la giornata o chiedergli di aiutarti in un altro modulo. Prima di aprirlo, ROB ti mostra un pulsante di consenso: il passaggio avviene solo se premi “Consenti e apri”.</p>
+    <p>ROB confronta le richieste con gli esempi disponibili. In Chat with ROB puoi gestire memoria e invio delle domande al pannello admin dal menu Memoria e privacy. Negli altri moduli le domande non riconosciute vengono inviate al pannello admin e restano in attesa locale se la connessione manca.</p>
+    <p>La ricerca su Wikipedia è attiva per impostazione iniziale. Per le domande generali non riconosciute ROB cerca una voce pertinente e mostra un estratto con la fonte. Se non trova risultati affidabili o manca la connessione, segnala il limite. Puoi disattivare la ricerca nelle impostazioni.</p>
+  </details>
+</aside>
+<input type="file" id="pick" class="hidden" accept=".json,.txt,.md,.js,.lua,.luau,.html,.css,.py,.obj,.stl,.wav,.mp3,.ogg,.m4a,.aac,.mp4,.webm,.mov,.mkv,.m4v,image/*,video/*">
+<div id="toast"></div>
+<script src="dev-store.js"></script>
+<script src="dev-rob-memory.js"></script>
+<script src="dev-rob-conversation.js"></script>
+<script src="dev-rob-examples.js"></script>
+<script src="dev-rob-wiki-api.js"></script>
+<script src="dev-rob-knowledge.js"></script>
+<script src="dev-rob-training.js"></script>
+<script src="dev-rob-classifier.js"></script>
+<script src="dev-rob-prompts.js"></script>
+<script src="dev-rob-tools.js"></script>
+<script src="dev-rob-language.js"></script>
+<script src="dev-rob-creativity.js"></script>
+<script src="dev-rob-operations.js"></script>
+<script src="dev-rob-understanding.js"></script>
+<script src="dev-rob-planning.js"></script>
+<script src="dev-rob-story-engine.js"></script>
+<script src="dev-rob-studio.js"></script>
+<script src="dev-rob-references.js"></script>
+<script src="dev-rob-files.js"></script>
+<script src="dev-rob-composer.js"></script>
+<script src="dev-rob-luau.js"></script>
+<script src="dev-rob.js"></script>
+<script src="dev-script.js"></script>
+<script src="dev-design.js"></script>
+<script src="dev-anim2d.js"></script>
+<script src="dev-model.js"></script>
+<script src="dev-anim3d.js"></script>
+<script src="dev-sound.js"></script>
+<script src="dev-video.js"></script>
+<script src="dev-app.js"></script>
+<script>C14.RobFiles.setup();</script>
+</body>
+</html>

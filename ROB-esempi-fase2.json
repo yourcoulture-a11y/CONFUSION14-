@@ -1,0 +1,538 @@
+{
+  "datasetVersion": 1,
+  "language": "it-IT",
+  "purpose": "Esempi iniziali per insegnare a ROB a riconoscere l'intento della richiesta. Gli esempi non sono risposte da copiare: la risposta si costruisce usando il progetto e gli strumenti del modulo.",
+  "labelGuidance": [
+    "Assegna un solo intent principale a ogni frase.",
+    "Le preferenze come horror, triste, rosso, lento o tre battute sono dettagli da estrarre dopo aver riconosciuto l'intento.",
+    "Una frase ambigua deve portare ROB a chiedere chiarimenti, non a inventare dati.",
+    "Questi esempi sono una base da rivedere e ampliare con casi reali approvati dall'utente."
+  ],
+  "intents": [
+    {
+      "id": "chat_share_day",
+      "module": "conversation",
+      "purpose": "L'utente racconta qualcosa della propria giornata e cerca ascolto.",
+      "examples": [
+        "Oggi è stata una giornata lunghissima.",
+        "A scuola oggi è successo un casino.",
+        "Ti racconto com'è andata oggi?",
+        "Sono tornato a casa distrutto.",
+        "Oggi mi è successa una cosa bella.",
+        "Non so, volevo solo raccontarti la mia giornata.",
+        "Ho avuto una giornata strana e non so bene cosa pensarne.",
+        "Finalmente oggi qualcosa è andato per il verso giusto."
+      ]
+    },
+    {
+      "id": "chat_feeling_low",
+      "module": "conversation",
+      "purpose": "L'utente comunica tristezza, delusione o frustrazione e ha bisogno di una risposta gentile.",
+      "examples": [
+        "Oggi mi sento proprio giù.",
+        "Mi è andato tutto storto.",
+        "Sono triste e non so perché.",
+        "Che giornata pessima.",
+        "Mi sento un po' escluso dai miei amici.",
+        "Sono frustrato, non mi riesce niente.",
+        "Ho preso un brutto voto e ci sono rimasto male.",
+        "Non voglio consigli per forza, volevo solo dirlo."
+      ]
+    },
+    {
+      "id": "chat_good_news",
+      "module": "conversation",
+      "purpose": "L'utente condivide una buona notizia o un successo.",
+      "examples": [
+        "Oggi ho preso un bel voto!",
+        "Ho finito finalmente il mio progetto.",
+        "Mi è successa una cosa bellissima.",
+        "Sono riuscito a fare una cosa che rimandavo da giorni.",
+        "Il mio amico ha detto che il disegno gli piace.",
+        "Sono super contento di com'è venuta la musica.",
+        "Ce l'ho fatta!",
+        "Volevo condividere una piccola vittoria con te."
+      ]
+    },
+    {
+      "id": "chat_ask_advice",
+      "module": "conversation",
+      "purpose": "L'utente chiede un consiglio personale o vuole ragionare su una situazione.",
+      "examples": [
+        "Secondo te cosa potrei fare?",
+        "Mi aiuti a capire come comportarmi?",
+        "Non so se dirglielo oppure no.",
+        "Tu come affronteresti questa situazione?",
+        "Mi dai un consiglio senza giudicarmi?",
+        "Vorrei ragionarci insieme.",
+        "Non capisco se sto esagerando.",
+        "Mi fai qualche domanda per aiutarmi a pensarci?"
+      ]
+    },
+    {
+      "id": "help_general",
+      "module": "conversation",
+      "purpose": "L'utente chiede cosa può fare ROB o come usare la Dev Tab in generale.",
+      "examples": [
+        "Che cosa sai fare?",
+        "Come mi puoi aiutare qui?",
+        "Quali cose puoi fare dentro la Dev Tab?",
+        "Mi spieghi come funziona ROB?",
+        "Da dove comincio con questo progetto?",
+        "C'è una guida per i pulsanti?",
+        "Come si usa questo modulo?",
+        "Mi fai vedere le funzioni che hai?"
+      ]
+    },
+    {
+      "id": "help_edit_permission",
+      "module": "conversation",
+      "purpose": "L'utente chiede come autorizzare ROB a preparare una modifica.",
+      "examples": [
+        "Come faccio a farti modificare il progetto?",
+        "Dove attivo il permesso per le modifiche?",
+        "Perché non hai cambiato niente?",
+        "Che cosa vuol dire Permetti Modifica?",
+        "Voglio che tu possa intervenire su questa scena.",
+        "Come accetto la modifica che hai proposto?",
+        "Ho attivato il permesso, e adesso?",
+        "Posso rifiutare una modifica che non mi piace?"
+      ]
+    },
+    {
+      "id": "project_describe",
+      "module": "project_context",
+      "purpose": "L'utente chiede a ROB di descrivere il progetto aperto usando il contesto disponibile.",
+      "examples": [
+        "Che cosa sto creando in questo momento?",
+        "Mi descrivi il progetto aperto?",
+        "Che oggetti vedi nella scena?",
+        "Raccontami com'è organizzata questa animazione.",
+        "Che cosa c'è già nella timeline?",
+        "Riassumi il codice che ho aperto.",
+        "Che strumenti musicali ci sono nel brano?",
+        "Da quali livelli è composto il disegno?"
+      ]
+    },
+    {
+      "id": "project_review",
+      "module": "project_context",
+      "purpose": "L'utente chiede una valutazione o un controllo del progetto aperto.",
+      "examples": [
+        "Dai un'occhiata a quello che ho fatto.",
+        "Secondo te cosa non funziona in questo progetto?",
+        "Mi trovi eventuali problemi nella scena?",
+        "Puoi controllare se il codice sembra corretto?",
+        "La composizione musicale è troppo vuota?",
+        "Che cosa miglioreresti qui?",
+        "Controlla se la timeline è impostata bene.",
+        "Mi dici cosa manca al mio modello?"
+      ]
+    },
+    {
+      "id": "idea_brainstorm",
+      "module": "ideation",
+      "purpose": "L'utente vuole sviluppare nuove idee insieme a ROB.",
+      "examples": [
+        "Facciamo brainstorming per questo progetto.",
+        "Mi aiuti a trovare un'idea originale?",
+        "Che cosa potrei aggiungere alla scena?",
+        "Sviluppiamo insieme questa idea.",
+        "Mi proponi alcune direzioni diverse?",
+        "Vorrei rendere il progetto più interessante.",
+        "Partiamo da quello che ho già e inventiamo il resto.",
+        "Mi dai tre idee che si adattino a quello che sto facendo?"
+      ]
+    },
+    {
+      "id": "idea_refine",
+      "module": "ideation",
+      "purpose": "L'utente vuole cambiare o precisare una proposta già discussa.",
+      "examples": [
+        "La seconda idea mi piace, ma falla più semplice.",
+        "Puoi unire la prima e la terza proposta?",
+        "Teniamo questa idea e cambiamo i colori.",
+        "Mi piace, però la voglio più allegra.",
+        "Rendila più inquietante senza aggiungere troppe cose.",
+        "Possiamo fare una versione più corta?",
+        "Mantieni il personaggio ma cambia l'ambientazione.",
+        "Fammi una variante che rispetti la stessa atmosfera."
+      ]
+    },
+    {
+      "id": "model_create_shape",
+      "module": "modelling",
+      "purpose": "L'utente chiede di aggiungere una forma semplice al modello 3D.",
+      "examples": [
+        "Crea una sfera rossa.",
+        "Aggiungi un cubo blu alla scena.",
+        "Fammi un cilindro alto.",
+        "Metti un cono al centro.",
+        "Vorrei un anello verde.",
+        "Aggiungi una piattaforma piatta.",
+        "Crea tre sfere piccole in fila.",
+        "Fammi una forma di plastilina gialla."
+      ]
+    },
+    {
+      "id": "model_create_character",
+      "module": "modelling",
+      "purpose": "L'utente chiede un personaggio stilizzato, con caratteristiche o emozione specificate.",
+      "examples": [
+        "Crea un personaggio triste.",
+        "Fammi un omino allegro con forme semplici.",
+        "Vorrei un piccolo robot amichevole.",
+        "Crea una creatura spaventata ma carina.",
+        "Aggiungi un personaggio blu con la testa grande.",
+        "Fammi una sagoma buffa fatta di sfere e cilindri.",
+        "Costruisci un personaggio stanco con le braccia basse.",
+        "Vorrei un mostriciattolo verde con due corna."
+      ]
+    },
+    {
+      "id": "model_create_animal",
+      "module": "modelling",
+      "purpose": "L'utente chiede una sagoma animale composta da primitive.",
+      "examples": [
+        "Crea un gatto semplice.",
+        "Fammi un cagnolino stilizzato.",
+        "Aggiungi un uccellino fatto di forme.",
+        "Costruisci un pesce con il corpo ovale.",
+        "Vorrei una rana verde in 3D.",
+        "Crea un coniglietto con orecchie lunghe.",
+        "Fammi una sagoma di drago molto semplice.",
+        "Aggiungi un animaletto buffo alla scena."
+      ]
+    },
+    {
+      "id": "model_transform",
+      "module": "modelling",
+      "purpose": "L'utente vuole spostare, ruotare o scalare un oggetto esistente.",
+      "examples": [
+        "Sposta l'ultimo oggetto su X a 2.",
+        "Muovi la sfera verso l'alto di un'unità.",
+        "Ingrandisci il cubo del doppio.",
+        "Rimpicciolisci l'oggetto a metà.",
+        "Ruota il cilindro di 45 gradi.",
+        "Sposta il personaggio più a sinistra.",
+        "Alza un po' la testa del modello.",
+        "Scala tutto il gatto a 1.5."
+      ]
+    },
+    {
+      "id": "model_remove",
+      "module": "modelling",
+      "purpose": "L'utente vuole rimuovere un elemento dal modello.",
+      "examples": [
+        "Elimina la sfera.",
+        "Togli l'ultimo oggetto.",
+        "Rimuovi il cubo rosso.",
+        "Cancella il personaggio dalla scena.",
+        "Non voglio più quel cilindro.",
+        "Leva la forma che ho appena aggiunto.",
+        "Togli una delle sfere.",
+        "Elimina l'oggetto chiamato Testa."
+      ]
+    },
+    {
+      "id": "design_create_or_edit",
+      "module": "design",
+      "purpose": "L'utente chiede di disegnare o cambiare un elemento della tela 2D.",
+      "examples": [
+        "Disegna un cerchio blu al centro.",
+        "Fammi un logo con una stella e due colori.",
+        "Aggiungi un bordo nero al disegno.",
+        "Rendi questa immagine più larga.",
+        "Vorrei deformare un po' questa foto.",
+        "Crea uno sfondo con forme geometriche.",
+        "Disegna una freccia verso destra.",
+        "Togli il bianco attorno al soggetto."
+      ]
+    },
+    {
+      "id": "anim2d_add_frame",
+      "module": "anim2d",
+      "purpose": "L'utente vuole aggiungere o duplicare un fotogramma 2D.",
+      "examples": [
+        "Aggiungi un nuovo frame.",
+        "Duplica il fotogramma attuale.",
+        "Continuiamo l'animazione dal frame finale.",
+        "Mi serve un altro fotogramma uguale a questo.",
+        "Aggiungi tre frame copiando l'ultimo.",
+        "Crea il prossimo fotogramma della sequenza.",
+        "Voglio allungare questa animazione con un altro frame.",
+        "Fai una copia del frame selezionato."
+      ]
+    },
+    {
+      "id": "anim2d_draw_motion",
+      "module": "anim2d",
+      "purpose": "L'utente descrive un movimento 2D da rappresentare con fotogrammi e disegno.",
+      "examples": [
+        "Voglio far saltare la pallina.",
+        "Fai muovere il personaggio da sinistra a destra.",
+        "La palla deve rimbalzare sul pavimento.",
+        "Crea un battito di ali semplice.",
+        "Vorrei che il sole sorgesse piano piano.",
+        "Facciamo camminare l'omino.",
+        "Anima una stella che gira.",
+        "Mostrami come fare un ciclo di corsa."
+      ]
+    },
+    {
+      "id": "anim3d_create_scene_or_object",
+      "module": "anim3d",
+      "purpose": "L'utente chiede una forma o una sagoma nella scena animata 3D.",
+      "examples": [
+        "Aggiungi una sfera alla scena 3D.",
+        "Crea un personaggio triste da animare.",
+        "Metti un cubo e un cilindro nella scena.",
+        "Fammi una forma semplice per provare i keyframe.",
+        "Aggiungi un piccolo robot fatto di primitive.",
+        "Voglio un oggetto che possa ruotare nell'animazione.",
+        "Crea un cono blu.",
+        "Aggiungi una sagoma di gatto da animare."
+      ]
+    },
+    {
+      "id": "anim3d_keyframe_help",
+      "module": "anim3d",
+      "purpose": "L'utente chiede come animare un oggetto o creare fotogrammi chiave.",
+      "examples": [
+        "Come faccio a far saltare il personaggio?",
+        "Aggiungi un keyframe all'inizio e uno alla fine.",
+        "Voglio far ruotare il cubo mentre si sposta.",
+        "Come animo la posizione della camera?",
+        "Spiegami i keyframe in questo modulo.",
+        "Fai muovere la sfera verso l'alto e poi in basso.",
+        "Voglio un movimento morbido e ciclico.",
+        "Come cambio l'easing dell'animazione?"
+      ]
+    },
+    {
+      "id": "sound_create_music",
+      "module": "sound",
+      "purpose": "L'utente vuole una composizione nuova; atmosfera, genere, strumenti e durata sono dettagli opzionali.",
+      "examples": [
+        "Crea una musica horror lenta.",
+        "Fammi un tema triste con pianoforte e archi.",
+        "Componi una melodia allegra di quattro battute.",
+        "Voglio una musica misteriosa per il mio personaggio.",
+        "Crea una base tranquilla con piano e basso.",
+        "Fammi qualcosa di epico ma non troppo veloce.",
+        "Componi una musica buffa per il gattino.",
+        "Genera un tema originale, poi lo modifico io."
+      ]
+    },
+    {
+      "id": "sound_edit_music",
+      "module": "sound",
+      "purpose": "L'utente vuole cambiare una composizione o una traccia musicale esistente.",
+      "examples": [
+        "Rendi il brano più lento.",
+        "Aggiungi un basso alla melodia.",
+        "Togli la traccia di archi.",
+        "Fai suonare più a lungo queste note.",
+        "Metti una pausa prima della fine.",
+        "Alza il volume della melodia.",
+        "Cambia il pianoforte in campana.",
+        "Aggiungi un po' di riverbero."
+      ]
+    },
+    {
+      "id": "sound_create_effect",
+      "module": "sound",
+      "purpose": "L'utente vuole creare un singolo effetto sonoro.",
+      "examples": [
+        "Crea un suono di porta che scricchiola.",
+        "Fammi un effetto di magia scintillante.",
+        "Vorrei un colpo sordo da horror.",
+        "Crea il rumore di un laser che scende.",
+        "Fammi un suono breve di vittoria.",
+        "Genera un effetto vento inquietante.",
+        "Crea un campanello allegro.",
+        "Voglio un suono per quando il personaggio cade."
+      ]
+    },
+    {
+      "id": "video_add_title",
+      "module": "video",
+      "purpose": "L'utente vuole aggiungere un titolo o una scritta alla timeline.",
+      "examples": [
+        "Aggiungi il titolo La mia storia.",
+        "Metti una scritta Benvenuti all'inizio.",
+        "Voglio un titolo bianco sul video.",
+        "Inserisci una schermata con scritto Fine.",
+        "Aggiungi un titolo per la scena horror.",
+        "Fammi comparire il nome del protagonista.",
+        "Metti una scritta breve sopra il filmato.",
+        "Crea una title card con il testo Capitolo uno."
+      ]
+    },
+    {
+      "id": "video_record_or_import_help",
+      "module": "video",
+      "purpose": "L'utente vuole registrare schermo, voce o importare media.",
+      "examples": [
+        "Come registro lo schermo?",
+        "Voglio aggiungere un video dal computer.",
+        "Come registro il doppiaggio con il microfono?",
+        "Importa la mia animazione 2D salvata.",
+        "Aggiungi il brano che ho creato in Sound.",
+        "Come metto un'immagine nella timeline?",
+        "Voglio registrare una finestra e montarla qui.",
+        "Da dove carico un file audio?"
+      ]
+    },
+    {
+      "id": "script_explain_code",
+      "module": "script",
+      "purpose": "L'utente chiede di spiegare codice già aperto.",
+      "examples": [
+        "Mi spieghi cosa fa questo script?",
+        "Puoi spiegarmi questa funzione riga per riga?",
+        "Che cosa succede quando parte questo codice?",
+        "Non capisco questa parte di Luau.",
+        "Riassumi il file che ho aperto.",
+        "Mi dici a cosa servono queste variabili?",
+        "Spiega questo HTML e il JavaScript collegato.",
+        "Puoi descrivere il flusso di questo programma?"
+      ]
+    },
+    {
+      "id": "script_debug",
+      "module": "script",
+      "purpose": "L'utente chiede di trovare o spiegare un errore nel codice.",
+      "examples": [
+        "Trova il bug in questo script.",
+        "Perché il mio codice non funziona?",
+        "Mi controlli le parentesi e gli errori evidenti?",
+        "Roblox Studio mi dà un errore, mi aiuti a capirlo?",
+        "Questo evento non parte, cosa sto sbagliando?",
+        "Controlla questo file Luau.",
+        "Perché la GUI non si apre?",
+        "Individua il problema senza cambiare ancora il codice."
+      ]
+    },
+    {
+      "id": "script_create_or_edit",
+      "module": "script",
+      "purpose": "L'utente vuole scrivere o modificare codice seguendo una richiesta concreta.",
+      "examples": [
+        "Scrivi uno script Luau che apre una porta quando la tocco.",
+        "Aggiungi un pulsante che salva il punteggio.",
+        "Crea una funzione per far saltare il personaggio.",
+        "Modifica questo codice affinché aspetti due secondi.",
+        "Fammi una GUI con un pulsante di chiusura.",
+        "Aggiungi un controllo per impedire valori negativi.",
+        "Scrivi un esempio con RemoteEvent e spiegami dove mettere i file.",
+        "Puoi completare questa funzione senza riscrivere il resto?"
+      ]
+    },
+    {
+      "id": "script_read_project_file",
+      "module": "script",
+      "purpose": "L'utente chiede di consultare index.html o altri file del progetto autorizzati.",
+      "examples": [
+        "Leggi index.html per vedere come sono collegati gli script.",
+        "Controlla gli script che ho aggiunto al progetto.",
+        "Vedi in index se questo pulsante ha già un evento.",
+        "Cerca dove viene caricato dev-app.js.",
+        "Confronta questo file con il CSS del progetto.",
+        "Apri il file di configurazione che ho autorizzato.",
+        "Usa index.html per capire la struttura della pagina.",
+        "Quali file del progetto importano questo modulo?"
+      ]
+    },
+    {
+      "id": "voice_enable_or_change",
+      "module": "settings",
+      "purpose": "L'utente vuole attivare, provare o configurare la voce di ROB.",
+      "examples": [
+        "Puoi leggermi le risposte ad alta voce?",
+        "Come attivo la voce di ROB?",
+        "Proviamo una voce più calma.",
+        "Parla più lentamente.",
+        "Voglio cambiare uno dei sette profili vocali.",
+        "Abbassa il volume della voce.",
+        "Come faccio a farti sentire dal telefono?",
+        "Usa una voce più energica per questa risposta."
+      ]
+    },
+    {
+      "id": "local_time",
+      "module": "conversation",
+      "purpose": "L'utente chiede l'ora o la data locale.",
+      "examples": [
+        "Che ore sono?",
+        "Sai che giorno è oggi?",
+        "Che data abbiamo?",
+        "Quanto manca a mezzanotte?",
+        "È già sera?",
+        "Dimmi l'ora locale.",
+        "In che mese siamo?",
+        "Quanto manca a Capodanno?"
+      ]
+    },
+    {
+      "id": "memory_teach",
+      "module": "memory",
+      "purpose": "L'utente insegna esplicitamente una risposta o una preferenza a ROB.",
+      "examples": [
+        "Impara: il mio colore preferito => blu.",
+        "Ricorda che quando dico progetto piccolo intendo un gioco per telefono.",
+        "Quando ti chiedo come si chiama il gatto, rispondi Milo.",
+        "Insegna: preferisco spiegazioni passo passo => Va bene, userò passaggi brevi.",
+        "Ricordati per questa chat che il personaggio si chiama Nox.",
+        "La risposta alla domanda dove salvo i file è nella cartella Tue creazioni.",
+        "Impara questa correzione: i miei script sono in Luau, non in Lua standard.",
+        "Tieni a mente che voglio sempre vedere la proposta prima di applicarla."
+      ]
+    },
+    {
+      "id": "memory_recall_or_forget",
+      "module": "memory",
+      "purpose": "L'utente chiede quali insegnamenti sono salvati o vuole rimuoverne uno.",
+      "examples": [
+        "Cosa ricordi di quello che ti ho insegnato?",
+        "Quali preferenze hai salvato?",
+        "Ti ricordi il nome del mio personaggio?",
+        "Dimentica il mio colore preferito.",
+        "Togli dalla memoria la vecchia impostazione.",
+        "Cancella l'insegnamento sul nome del gatto.",
+        "Che cosa sai delle mie preferenze?",
+        "Rimuovi questa risposta dalla memoria."
+      ]
+    },
+    {
+      "id": "share_creation_help",
+      "module": "sharing",
+      "purpose": "L'utente vuole condividere una creazione con una persona o un gruppo.",
+      "examples": [
+        "Come condivido questa creazione con un amico?",
+        "Voglio mandare il progetto al gruppo.",
+        "Dove scelgo con chi condividere?",
+        "Posso dare al mio amico il permesso di modificarlo?",
+        "Come scarica il file la persona che lo riceve?",
+        "Voglio inviare la mia animazione nella chat del sito.",
+        "La condivisione si è bloccata, cosa devo fare?",
+        "Come faccio a vedere le modifiche che ha fatto il mio amico?"
+      ]
+    },
+    {
+      "id": "clarify_request",
+      "module": "conversation",
+      "purpose": "La richiesta non dà abbastanza informazioni per scegliere un'azione sicura o utile.",
+      "examples": [
+        "Fallo meglio.",
+        "Aggiungi una cosa bella.",
+        "Sistemalo un po'.",
+        "Fai come prima ma diverso.",
+        "Crea qualcosa di interessante.",
+        "Cambia quella parte lì.",
+        "Rendilo giusto.",
+        "Fai quello che secondo te serve."
+      ]
+    }
+  ]
+}
